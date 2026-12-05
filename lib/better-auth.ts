@@ -10,7 +10,7 @@ import { sendLoginEmail } from "./mailer";
  * Better Auth, branché sur le schéma existant :
  *  - le modèle « user » est la table `users` (mêmes ids → devices, quotas et plans restent liés) ;
  *  - session / account / verification sont les tables snake_case créées par db/schema.sql ;
- *  - role, plan, status… sont des champs additionnels, jamais modifiables par le client (input: false).
+ *  - role/status sont des champs additionnels, jamais modifiables par le client (input: false).
  *
  * Création paresseuse (getAuth) : `next build` importe les routes sans que les variables
  * d'environnement soient forcément présentes.
@@ -23,6 +23,7 @@ function createAuth() {
   }
 
   const githubEnabled = Boolean(env.githubClientId && env.githubClientSecret);
+  const googleEnabled = Boolean(env.googleClientId && env.googleClientSecret);
 
   return betterAuth({
     appName: "ezShell",
@@ -56,12 +57,9 @@ function createAuth() {
       },
       additionalFields: {
         role: { type: "string", required: false, defaultValue: "user", input: false },
-        plan: { type: "string", required: false, defaultValue: "free", input: false },
         status: { type: "string", required: false, defaultValue: "active", input: false },
         githubId: { type: "string", required: false, input: false, fieldName: "github_id" },
         githubLogin: { type: "string", required: false, input: false, fieldName: "github_login" },
-        dailyLimitOverride: { type: "number", required: false, input: false, fieldName: "daily_limit_override" },
-        overrideExpiresAt: { type: "date", required: false, input: false, fieldName: "override_expires_at" },
         newsletterOptIn: { type: "boolean", required: false, defaultValue: false, input: true, fieldName: "newsletter_opt_in" },
       },
     },
@@ -80,7 +78,7 @@ function createAuth() {
         updatedAt: "updated_at",
       },
       encryptOAuthTokens: true,
-      accountLinking: { enabled: true, trustedProviders: ["github"] },
+      accountLinking: { enabled: true, trustedProviders: ["github", "google"] },
     },
 
     verification: {
@@ -91,8 +89,9 @@ function createAuth() {
       },
     },
 
-    socialProviders: githubEnabled
-      ? {
+    socialProviders: {
+      ...(githubEnabled
+        ? {
           github: {
             clientId: env.githubClientId,
             clientSecret: env.githubClientSecret,
@@ -102,7 +101,16 @@ function createAuth() {
             }),
           },
         }
-      : {},
+        : {}),
+      ...(googleEnabled
+        ? {
+            google: {
+              clientId: env.googleClientId,
+              clientSecret: env.googleClientSecret,
+            },
+          }
+        : {}),
+    },
 
     plugins: [
       magicLink({
@@ -157,7 +165,8 @@ function createAuth() {
 function methodOf(path: string | undefined): string {
   if (!path) return "unknown";
   if (path.includes("magic-link")) return "magic_link";
-  if (path.includes("callback")) return "github";
+  if (path.includes("callback/google")) return "google";
+  if (path.includes("callback/github")) return "github";
   return "unknown";
 }
 

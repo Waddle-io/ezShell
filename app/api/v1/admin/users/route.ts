@@ -17,8 +17,7 @@ export async function GET(req: Request) {
     const pool = getPool();
 
     let sql = `
-      SELECT u.id, u.email, u.github_login, u.role, u.plan, u.status,
-             u.daily_limit_override, u.override_expires_at, u.created_at,
+      SELECT u.id, u.email, u.github_login, u.role, u.status, u.created_at,
              u.newsletter_opt_in,
              count(d.id)::int as devices_count,
              coalesce(ud.requests_today, 0)::int as requests_today
@@ -27,7 +26,7 @@ export async function GET(req: Request) {
       LEFT JOIN LATERAL (
         SELECT sum(count)::int as requests_today
         FROM usage_daily
-        WHERE subject_type = 'user' AND subject_id = u.id AND day = current_date
+        WHERE subject_type = 'user' AND subject_id = u.id AND day = (now() AT TIME ZONE 'utc')::date
       ) ud ON true
     `;
     const params: unknown[] = [];
@@ -62,7 +61,7 @@ export async function PATCH(req: Request) {
     }
 
     const pool = getPool();
-    const existing = await pool.query(`SELECT id, email, plan, status, role FROM users WHERE id = $1`, [targetUserId]);
+    const existing = await pool.query(`SELECT id, email, status, role FROM users WHERE id = $1`, [targetUserId]);
     if (!existing.rowCount) {
       return send({ status: 404, body: { error: "not_found", message: "Utilisateur introuvable." } });
     }
@@ -70,18 +69,6 @@ export async function PATCH(req: Request) {
     const updates: string[] = [];
     const params: unknown[] = [targetUserId];
     let idx = 2;
-
-    if (body.plan && ["free", "silver", "gold", "student"].includes(body.plan)) {
-      updates.push(`plan = $${idx++}`);
-      params.push(body.plan);
-      if (body.plan === "student") {
-        updates.push(`plan_started_at = now()`);
-        updates.push(`plan_expires_at = now() + interval '3 months'`);
-      } else {
-        updates.push(`plan_started_at = now()`);
-        updates.push(`plan_expires_at = NULL`);
-      }
-    }
 
     if (body.status && ["active", "banned"].includes(body.status)) {
       updates.push(`status = $${idx++}`);
