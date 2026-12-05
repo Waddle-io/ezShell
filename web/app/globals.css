@@ -1347,7 +1347,7 @@ nav a:hover {
 
 .pricing-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -1363,11 +1363,6 @@ nav a:hover {
   padding: 20px;
 }
 
-.pricing-card-highlight {
-  border-color: rgba(56, 189, 248, 0.42);
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), var(--surface));
-}
-
 .pricing-card h3 {
   margin: 0;
   color: #ffffff;
@@ -1380,25 +1375,9 @@ nav a:hover {
   font-size: 15px;
 }
 
-.pricing-card small {
-  color: var(--text-muted);
-}
-
 .pricing-quota {
   color: var(--accent);
   font: 700 20px var(--heading);
-}
-
-.pricing-badge {
-  position: absolute;
-  top: -10px;
-  right: 12px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #081018;
-  padding: 4px 8px;
-  font-size: 10px;
-  font-weight: 800;
 }
 
 .admin-layout {

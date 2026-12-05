@@ -1,4 +1,5 @@
 // Applique db/schema.sql sur DATABASE_URL (Neon ou local). Usage : DATABASE_URL=... npm run db:migrate
+import "./load-env.mjs";
 import { readFileSync } from "node:fs";
 import pg from "pg";
 

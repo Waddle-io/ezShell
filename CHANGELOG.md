@@ -8,22 +8,35 @@ Comment publier : mettre à jour `src/__init__.py` et ce fichier, passer la vers
 `"status": "released"` dans `web/data/releases.json`, pousser le tag `vX.Y.Z`
 (la CI publie sur PyPI), puis déployer le site.
 
+## 0.4.0
+
+### À noter en premier
+
+- ezShell passe en open source sous licence MIT. Les anciens forfaits payants sont remplacés par un quota unique pour les comptes connectés.
+
+### Nouveautés
+
+- 5 requêtes par jour sans compte et 25 par jour une fois connecté; le quota du compte est partagé entre ses appareils et renouvelé à minuit UTC.
+- Connexion Google sur le site, en complément de GitHub et du lien magique par e-mail.
+- Guide de contribution et annonce de lancement open source.
+
+### Corrections
+
+- Les liens magiques expirent au bout de 15 minutes, conformément au message affiché; les erreurs d'envoi sont remontées.
+- Les anciens réglages et dérogations de quotas sont supprimés; les anciens comptes sont migrés vers le quota standard.
+
 ## 0.3.4
 
 ### Nouveautés
 
 - Nouvelle interface desktop ezShell avec l'icône officielle en tête de fenêtre et dans la fenêtre « À propos ».
-- Nouvelle grille de quotas et tarifs : 3 requêtes/jour sans compte, 5 pour un compte gratuit, 35 pour Silver ou le pass étudiant, 150 pour Gold.
-- Tarifs affichés en FCFA : Silver 600 FCFA/mois, Gold 1 200 FCFA/mois et pass étudiant 1 500 FCFA pour 3 mois.
+- Mise en place de quotas journaliers pour les appareils anonymes et les comptes.
 - Console d'administration mise en page avec sidebar, tableau paginé, actions par utilisateur et export CSV des emails.
 - Collecte des opt-in newsletter des comptes et inscription des visiteurs à la liste d'attente.
 
 ### Corrections
 
 - Le quota est maintenant remis à zéro chaque jour à minuit UTC et appliqué côté serveur.
-- Le pass étudiant expire automatiquement après trois mois et rétrograde vers le plan gratuit.
-- Les anciennes limites premium ou illimitées sont migrées vers Silver ou Gold.
-- Les liens publics vers le dépôt ont été retirés de l'interface web.
 
 ## 0.3.3
 

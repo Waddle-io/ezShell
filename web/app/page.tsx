@@ -8,7 +8,7 @@ import FaqAccordion from "./FaqAccordion";
 import FinalCta from "./_landing/FinalCta";
 import PipxHelp from "./_landing/PipxHelp";
 import WaitlistForm from "./_landing/WaitlistForm";
-import { ANONYMOUS_PLAN, PLANS, formatFcfa } from "@/lib/plans";
+import { ANONYMOUS_PLAN, PLANS } from "@/lib/plans";
 
 const INSTALL_COMMAND = "pipx install ezshell";
 const SITE_URL = "https://ezshell.vercel.app";
@@ -90,7 +90,7 @@ export default function Home() {
             <a href="#fonctionnalites">Fonctionnalités</a>
             <a href="#exemples">Exemples</a>
             <a href="#installation">Installation</a>
-            <a href="#tarifs">Tarifs</a>
+            <a href="#quotas">Quotas</a>
             <a href="#confidentialite">Confidentialité</a>
             <a href="#faq">Questions</a>
           </nav>
@@ -292,12 +292,12 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Tarifs */}
-        <section className="section shell" id="tarifs">
+        {/* Quotas */}
+        <section className="section shell" id="quotas">
           <div className="section-head">
-            <p className="section-eyebrow">Tarifs</p>
-            <h2 className="section-title">Un palier adapté à chaque usage.</h2>
-            <p className="section-desc">Des quotas journaliers fixes, sans fourchette ni surprise.</p>
+            <p className="section-eyebrow">Open source · MIT</p>
+            <h2 className="section-title">Gratuit, ouvert et transparent.</h2>
+            <p className="section-desc">ezShell est open source. Le service hébergé propose les mêmes fonctions avec des quotas journaliers clairs.</p>
           </div>
           <div className="pricing-grid">
             <article className="pricing-card">
@@ -305,15 +305,16 @@ export default function Home() {
               <p className="pricing-quota">{ANONYMOUS_PLAN.dailyQuota} requêtes/jour</p>
               <strong>Gratuit</strong>
             </article>
-            {[PLANS.free, PLANS.silver, PLANS.gold, PLANS.student].map((plan) => (
-              <article className={`pricing-card${plan.highlighted ? " pricing-card-highlight" : ""}`} key={plan.id}>
-                {plan.highlighted && <span className="pricing-badge">Populaire</span>}
-                <h3>{plan.name}</h3>
-                <p className="pricing-quota">{plan.dailyQuota} requêtes/jour</p>
-                <strong>{plan.priceFcfa === 0 ? "Gratuit" : `${formatFcfa(plan.priceFcfa)}${plan.period === "month" ? "/mois" : ""}`}</strong>
-                {plan.saleNote && <small>{plan.saleNote}</small>}
-              </article>
-            ))}
+            <article className="pricing-card">
+              <h3>{PLANS.free.name}</h3>
+              <p className="pricing-quota">{PLANS.free.dailyQuota} requêtes/jour</p>
+              <strong>Gratuit</strong>
+            </article>
+            <article className="pricing-card">
+              <h3>Code source</h3>
+              <p className="pricing-quota">Licence MIT</p>
+              <a href="https://github.com/Waddle-io/ezShell">Contribuer sur GitHub</a>
+            </article>
           </div>
         </section>
 
