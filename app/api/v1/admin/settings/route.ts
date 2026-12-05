@@ -29,6 +29,13 @@ export async function PATCH(req: Request) {
     }
 
     const body = await req.json().catch(() => ({}));
+    if (body.anonymous_limit !== undefined || body.free_limit !== undefined) {
+      return send({
+        status: 400,
+        body: { error: "unsupported_setting", message: "Les quotas journaliers sont fixes." },
+      });
+    }
+
     const pool = getPool();
 
     if (body.kill_switch !== undefined) {
@@ -39,24 +46,6 @@ export async function PATCH(req: Request) {
         [val],
       );
       await recordAuditLog(admin.id, "toggle_kill_switch", null, { kill_switch: body.kill_switch }, admin.email);
-    }
-
-    if (body.anonymous_limit !== undefined) {
-      await pool.query(
-        `INSERT INTO settings (key, value) VALUES ('anonymous_limit', $1)
-         ON CONFLICT (key) DO UPDATE SET value = $1`,
-        [String(Number(body.anonymous_limit))],
-      );
-      await recordAuditLog(admin.id, "update_anonymous_limit", null, { limit: body.anonymous_limit }, admin.email);
-    }
-
-    if (body.free_limit !== undefined) {
-      await pool.query(
-        `INSERT INTO settings (key, value) VALUES ('free_limit', $1)
-         ON CONFLICT (key) DO UPDATE SET value = $1`,
-        [String(Number(body.free_limit))],
-      );
-      await recordAuditLog(admin.id, "update_free_limit", null, { limit: body.free_limit }, admin.email);
     }
 
     return send({ status: 200, body: { success: true, message: "Réglages mis à jour avec succès." } });

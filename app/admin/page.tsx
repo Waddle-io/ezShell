@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ANONYMOUS_PLAN, PLANS, type PlanId } from "@/lib/plans";
+import { ANONYMOUS_PLAN, PLANS } from "@/lib/plans";
 import styles from "./admin.module.css";
 
 /* ------------------------------------------------------------------ Types */
@@ -11,10 +11,6 @@ import styles from "./admin.module.css";
 interface AdminStats {
   users: {
     total: number;
-    free: number;
-    silver: number;
-    gold: number;
-    student: number;
     banned: number;
   };
   devices: {
@@ -35,9 +31,7 @@ interface UserRow {
   email: string | null;
   github_login: string | null;
   role: "user" | "admin";
-  plan: PlanId;
   status: "active" | "banned";
-  daily_limit_override: number | null;
   devices_count: number;
   created_at: string;
   newsletter_opt_in: boolean;
@@ -54,8 +48,8 @@ interface AuditLog {
   details: Record<string, unknown>;
 }
 
-type Tab = "users" | "quotas" | "subscriptions" | "stats" | "emails" | "logs";
-type IconName = "users" | "gauge" | "card" | "chart" | "mail" | "scroll" | "search" | "refresh" | "download";
+type Tab = "users" | "quotas" | "stats" | "emails" | "logs";
+type IconName = "users" | "gauge" | "chart" | "mail" | "scroll" | "search" | "refresh" | "download";
 
 interface Toast {
   type: "success" | "error";
@@ -65,26 +59,9 @@ interface Toast {
 /* -------------------------------------------------------------- Constantes */
 
 const PAGE_SIZE = 10;
-const PLAN_IDS: PlanId[] = ["free", "silver", "gold", "student"];
-
-const PLAN_LABEL: Record<PlanId, string> = {
-  free: "Free",
-  silver: "Silver",
-  gold: "Gold",
-  student: "Pass étudiant",
-};
-
-const PLAN_BADGE: Record<PlanId, string> = {
-  free: "",
-  silver: styles.badgeSilver,
-  gold: styles.badgeWarn,
-  student: styles.badgeAccent,
-};
-
 const TABS: { id: Tab; label: string; title: string; subtitle: string; icon: IconName }[] = [
-  { id: "users", label: "Utilisateurs", title: "Utilisateurs", subtitle: "Gérez les comptes, les plans et les quotas individuels.", icon: "users" },
-  { id: "quotas", label: "Quotas", title: "Quotas", subtitle: "Limites quotidiennes par plan et dérogations en cours.", icon: "gauge" },
-  { id: "subscriptions", label: "Abonnements", title: "Abonnements", subtitle: "Répartition des comptes par plan et revenu estimé.", icon: "card" },
+  { id: "users", label: "Utilisateurs", title: "Utilisateurs", subtitle: "Gérez les comptes, les statuts et les rôles.", icon: "users" },
+  { id: "quotas", label: "Quotas", title: "Quotas", subtitle: "Limites quotidiennes et consommation.", icon: "gauge" },
   { id: "stats", label: "Stats", title: "Statistiques", subtitle: "Activité des dernières 24 heures et état du service.", icon: "chart" },
   { id: "emails", label: "Export emails", title: "Export emails", subtitle: "Téléchargez les adresses au format CSV.", icon: "mail" },
   { id: "logs", label: "Journal d’audit", title: "Journal d’audit", subtitle: "Historique des actions effectuées par les administrateurs.", icon: "scroll" },
@@ -129,13 +106,6 @@ function Icon({ name, className }: { name: IconName; className?: string }) {
         <svg {...common}>
           <path d="M12 14l4-4" />
           <path d="M3.3 17a10 10 0 1 1 17.4 0" />
-        </svg>
-      );
-    case "card":
-      return (
-        <svg {...common}>
-          <rect x="2" y="5" width="20" height="14" rx="2" />
-          <path d="M2 10h20" />
         </svg>
       );
     case "chart":
@@ -291,18 +261,6 @@ export default function AdminPage() {
     void loadAll(searchQuery);
   }
 
-  function handleOverrideCommit(u: UserRow, input: HTMLInputElement) {
-    const raw = input.value.trim();
-    const next = raw === "" ? null : Number(raw);
-    if (next !== null && (!Number.isInteger(next) || next < 0)) {
-      setMessage({ type: "error", text: "Le quota doit être un entier positif." });
-      input.value = u.daily_limit_override?.toString() ?? "";
-      return;
-    }
-    if (next === u.daily_limit_override) return; // rien n’a changé : pas d’appel, pas de ligne d’audit
-    void handleUpdateUser(u.id, { daily_limit_override: next });
-  }
-
   function handleToggleBan(u: UserRow) {
     const banning = u.status === "active";
     if (banning && !confirm(`Suspendre ${u.email || u.github_login || u.id} ?`)) return;
@@ -321,26 +279,14 @@ export default function AdminPage() {
   const totalPages = Math.max(1, Math.ceil(users.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageUsers = users.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-  const overrides = useMemo(() => users.filter((u) => u.daily_limit_override !== null), [users]);
   const meta = TABS.find((t) => t.id === activeTab)!;
 
-  const paying = (stats?.users.silver || 0) + (stats?.users.gold || 0) + (stats?.users.student || 0);
   const totalAsks = stats?.metrics_24h.total_asks || 0;
   const successRate = totalAsks > 0 ? Math.round(((stats?.metrics_24h.successful_asks || 0) / totalAsks) * 100) : null;
   const latency = stats?.metrics_24h.avg_latency_ms;
   const killSwitch = stats?.kill_switch ?? false;
 
-  const planCounts: Record<PlanId, number> = {
-    free: stats?.users.free || 0,
-    silver: stats?.users.silver || 0,
-    gold: stats?.users.gold || 0,
-    student: stats?.users.student || 0,
-  };
   const totalUsers = stats?.users.total || 0;
-  const monthlyRevenue = PLAN_IDS.reduce(
-    (sum, id) => sum + planCounts[id] * (PLANS[id].priceFcfa / (PLANS[id].durationMonths ?? 1)),
-    0,
-  );
 
   /* ---------------------------------------------------------------- Rendu */
 
@@ -416,12 +362,6 @@ export default function AdminPage() {
                 <div className={styles.kpi}>
                   <span className={styles.kpiLabel}>Utilisateurs inscrits</span>
                   <div className={styles.kpiValue}>{fmtNumber(totalUsers)}</div>
-                  <div className={styles.kpiSub}>
-                    <span><b>{planCounts.free}</b> Free</span>
-                    <span><b>{planCounts.silver}</b> Silver</span>
-                    <span><b>{planCounts.gold}</b> Gold</span>
-                    <span><b>{planCounts.student}</b> Étudiant</span>
-                  </div>
                 </div>
 
                 <div className={styles.kpi}>
@@ -442,11 +382,8 @@ export default function AdminPage() {
                 </div>
 
                 <div className={styles.kpi}>
-                  <span className={styles.kpiLabel}>Comptes payants</span>
-                  <div className={styles.kpiValue}>{paying}</div>
-                  <div className={styles.kpiSub}>
-                    <span>Silver, Gold et Pass étudiant</span>
-                  </div>
+                  <span className={styles.kpiLabel}>Comptes suspendus</span>
+                  <div className={styles.kpiValue}>{fmtNumber(stats?.users.banned || 0)}</div>
                 </div>
               </section>
 
@@ -475,7 +412,7 @@ export default function AdminPage() {
                       <tr>
                         <th>Utilisateur</th>
                         <th>Rôle</th>
-                        <th>Plan</th>
+                        <th>Type</th>
                         <th>Quota / jour</th>
                         <th>Appareils</th>
                         <th>Req. aujourd’hui</th>
@@ -508,33 +445,8 @@ export default function AdminPage() {
                               {u.role === "admin" ? "Admin" : "Utilisateur"}
                             </span>
                           </td>
-                          <td>
-                            <select
-                              aria-label={`Plan de ${u.email || u.id}`}
-                              value={u.plan}
-                              onChange={(e) => void handleUpdateUser(u.id, { plan: e.target.value })}
-                              className={styles.select}
-                            >
-                              {PLAN_IDS.map((id) => (
-                                <option key={id} value={id}>
-                                  {PLAN_LABEL[id]}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                          <td>
-                            <input
-                              key={`${u.id}-${u.daily_limit_override ?? ""}`}
-                              type="number"
-                              min={0}
-                              aria-label={`Quota personnalisé de ${u.email || u.id}`}
-                              placeholder={String(PLANS[u.plan].dailyQuota)}
-                              defaultValue={u.daily_limit_override ?? ""}
-                              onBlur={(e) => handleOverrideCommit(u, e.currentTarget)}
-                              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-                              className={`${styles.input} ${styles.inputSm} ${styles.numInput}`}
-                            />
-                          </td>
+                          <td>Utilisateur connecté</td>
+                          <td className={styles.num}>{PLANS.free.dailyQuota}</td>
                           <td className={styles.num}>{u.devices_count}</td>
                           <td className={styles.num}>{u.requests_today}</td>
                           <td className={`${styles.nowrap} ${styles.num}`}>{fmtDate(u.created_at)}</td>
@@ -584,124 +496,33 @@ export default function AdminPage() {
             <>
               <section className={styles.card}>
                 <div className={styles.cardHead}>
-                  <h2>Limites par plan</h2>
+                  <h2>Limites quotidiennes</h2>
                 </div>
                 <div className={styles.tableWrap}>
                   <table className={styles.table}>
                     <thead>
                       <tr>
-                        <th>Plan</th>
+                        <th>Type d’utilisateur</th>
                         <th>Requêtes / jour</th>
                         <th>Comptes</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr>
-                        <td>Sans compte (anonyme)</td>
+                        <td>Sans compte</td>
                         <td className={styles.num}>{ANONYMOUS_PLAN.dailyQuota}</td>
                         <td className={styles.num}>{stats?.devices.anonymous || 0} appareils</td>
                       </tr>
-                      {PLAN_IDS.map((id) => (
-                        <tr key={id}>
-                          <td>
-                            <span className={`${styles.badge} ${PLAN_BADGE[id]}`}>{PLAN_LABEL[id]}</span>
-                          </td>
-                          <td className={styles.num}>{PLANS[id].dailyQuota}</td>
-                          <td className={styles.num}>{planCounts[id]}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-
-              <section className={styles.card}>
-                <div className={styles.cardHead}>
-                  <h2>Dérogations actives</h2>
-                  <span className={styles.badge}>{overrides.length}</span>
-                </div>
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
                       <tr>
-                        <th>Utilisateur</th>
-                        <th>Plan</th>
-                        <th>Quota par défaut</th>
-                        <th>Quota personnalisé</th>
+                        <td>Utilisateur connecté</td>
+                        <td className={styles.num}>{PLANS.free.dailyQuota}</td>
+                        <td className={styles.num}>{totalUsers} comptes</td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {overrides.length === 0 && (
-                        <tr>
-                          <td colSpan={4} className={styles.empty}>
-                            Aucune dérogation. Définissez un quota personnalisé depuis l’onglet Utilisateurs.
-                          </td>
-                        </tr>
-                      )}
-                      {overrides.map((u) => (
-                        <tr key={u.id}>
-                          <td>{u.email || u.github_login || u.id}</td>
-                          <td>
-                            <span className={`${styles.badge} ${PLAN_BADGE[u.plan]}`}>{PLAN_LABEL[u.plan]}</span>
-                          </td>
-                          <td className={styles.num}>{PLANS[u.plan].dailyQuota}</td>
-                          <td className={styles.num}>{u.daily_limit_override}</td>
-                        </tr>
-                      ))}
                     </tbody>
                   </table>
                 </div>
               </section>
-            </>
-          )}
 
-          {/* ---------------------------------------------- Abonnements */}
-          {activeTab === "subscriptions" && (
-            <>
-              <section className={styles.grid4}>
-                {PLAN_IDS.map((id) => (
-                  <div key={id} className={styles.planCard}>
-                    <div className={styles.planName}>
-                      <span>{PLAN_LABEL[id]}</span>
-                      <span className={`${styles.badge} ${PLAN_BADGE[id]}`}>{PLANS[id].dailyQuota}/jour</span>
-                    </div>
-                    <div className={styles.planCount}>{planCounts[id]}</div>
-                    <div className={styles.planMeta}>
-                      {PLANS[id].priceFcfa === 0
-                        ? "Gratuit"
-                        : `${fmtNumber(PLANS[id].priceFcfa)} FCFA / ${PLANS[id].period === "month" ? "mois" : "3 mois"}`}
-                    </div>
-                  </div>
-                ))}
-              </section>
-
-              <section className={`${styles.card} ${styles.cardPad}`}>
-                <div className={styles.cardHead} style={{ margin: "-22px -22px 20px" }}>
-                  <h2>Répartition des comptes</h2>
-                  <span className={styles.muted}>{totalUsers} au total</span>
-                </div>
-                <div className={styles.bars}>
-                  {PLAN_IDS.map((id) => (
-                    <div key={id} className={styles.barRow}>
-                      <span className={styles.barLabel}>{PLAN_LABEL[id]}</span>
-                      <div className={styles.barTrack}>
-                        <div className={styles.barFill} style={{ width: `${totalUsers ? (planCounts[id] / totalUsers) * 100 : 0}%` }} />
-                      </div>
-                      <span className={styles.barValue}>{planCounts[id]}</span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className={`${styles.card} ${styles.cardPad}`}>
-                <div className={styles.switchRow}>
-                  <div>
-                    <h2 className={styles.cardTitle}>Revenu mensuel estimé</h2>
-                    <p className={styles.muted}>Calculé à partir des prix publics ; le Pass étudiant est ramené au mois.</p>
-                  </div>
-                  <div className={styles.kpiValue}>{fmtNumber(Math.round(monthlyRevenue))} FCFA</div>
-                </div>
-              </section>
             </>
           )}
 
