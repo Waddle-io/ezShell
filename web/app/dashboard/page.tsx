@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { PLANS } from "@/lib/plans";
 import styles from "./dashboard.module.css";
 
 interface UsageData {
@@ -12,7 +13,7 @@ interface UsageData {
     id: string;
     email: string | null;
     github_login: string | null;
-    plan: "free" | "silver" | "gold" | "student";
+    plan: "free";
     role: "user" | "admin";
     created_at: string;
   } | null;
@@ -162,7 +163,7 @@ export default function DashboardPage() {
                 <p className={styles.sectionDescription}>Réinitialisation automatique chaque jour à minuit UTC</p>
               </div>
               <span className={styles.planBadge}>
-                Plan {quota?.tier}
+                Compte connecté · {PLANS.free.dailyQuota} requêtes/jour
               </span>
             </div>
 
@@ -185,9 +186,6 @@ export default function DashboardPage() {
                 <span>{used}/{limit} requêtes utilisées · {quota?.remaining_today} restantes</span>
                 <span>Reset UTC : {quota?.reset_at ? new Date(quota.reset_at).toLocaleTimeString() : "--"}</span>
               </div>
-              {percentage >= 100 && quota?.tier !== "gold" && (
-                <a href="/#tarifs" className={styles.upgradeMessage}>Quota atteint : passer à Silver ou Gold pour plus de requêtes.</a>
-              )}
             </div>
           </div>
 

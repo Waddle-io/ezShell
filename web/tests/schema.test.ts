@@ -22,4 +22,15 @@ describe("AskRequest", () => {
     expect(AskRequest.safeParse({ mode: "nope" }).success).toBe(false);
     expect(AskRequest.safeParse({ mode: "translate", query: "ok" }).success).toBe(true);
   });
+
+  it("applique les valeurs par défaut au contexte omis", () => {
+    expect(AskRequest.parse({ mode: "translate" }).context).toEqual({
+      os: "",
+      shell: "",
+      cwd: "",
+      last_command: "",
+      exit_code: null,
+      stderr_tail: "",
+    });
+  });
 });

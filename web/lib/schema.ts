@@ -13,7 +13,7 @@ export const AskRequest = z.object({
       exit_code: z.number().int().nullable().default(null),
       stderr_tail: z.string().max(8192).default(""),
     })
-    .default({}),
+    .prefault({}),
   lang: z.enum(["fr", "en"]).default("fr"),
   client_version: z.string().max(40).default(""),
 });

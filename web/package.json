@@ -16,23 +16,25 @@
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "better-auth": "^1.7.14",
-    "next": "^15.1.0",
+    "next": "^15.5.29",
     "pg": "^8.13.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "zod": "^3.24.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/pg": "^8.11.0",
     "@types/react": "^19.0.0",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0"
+    "vitest": "^4.1.12"
   },
   "license": "MIT",
   "overrides": {
     "next": {
       "postcss": "^8.5.30"
-    }
+    },
+    "vite": "^6.4.4",
+    "esbuild": "^0.25.0"
   }
 }

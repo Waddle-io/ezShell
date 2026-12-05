@@ -127,10 +127,9 @@ class AuthClient:
                 if poll_status == 200:
                     user_info = poll_data.get("user", {})
                     user_desc = user_info.get("email") or user_info.get("id", "compte")
-                    plan = user_info.get("plan", "free").capitalize()
                     console.print(
                         f"\n[bold green]✔ Connexion réussie ![/bold green] "
-                        f"Terminal associé à [bold]{user_desc}[/bold] (Plan: [bold cyan]{plan}[/bold cyan])."
+                        f"Terminal associé au compte [bold]{user_desc}[/bold]."
                     )
                     return 0
 
@@ -181,13 +180,10 @@ class AuthClient:
         acc_type = data.get("account_type", "anonymous")
         user = data.get("user") or {}
         quota = data.get("quota") or {}
-        tier = quota.get("tier", "anonymous")
         used = quota.get("used_today", 0)
         limit = quota.get("daily_limit")
         remaining = quota.get("remaining_today")
         reset_at = quota.get("reset_at")
-
-        is_unlimited = tier == "unlimited" or limit is None
 
         # Formatage de l'affichage
         lines = []
@@ -197,22 +193,24 @@ class AuthClient:
         else:
             lines.append("[bold white]Compte :[/bold white] [dim]Anonyme (Mode découverte)[/dim]")
 
-        lines.append(f"[bold white]Plan :[/bold white] [bold cyan]{tier.capitalize()}[/bold cyan]")
+        access_label = "Compte connecté" if acc_type == "registered" else "Sans compte"
+        lines.append(f"[bold white]Accès :[/bold white] [bold cyan]{access_label}[/bold cyan]")
         lines.append("")
 
-        if is_unlimited:
-            lines.append("[bold white]Consommation aujourd'hui :[/bold white] [bold green]Illimitée[/bold green]")
-        else:
+        if isinstance(limit, int) and limit > 0:
             pct = min(100, int((used / limit) * 100)) if limit else 0
             bar_color = "red" if pct > 85 else "yellow" if pct > 60 else "green"
             lines.append(f"[bold white]Consommation aujourd'hui :[/bold white] [{bar_color}]{used} / {limit}[/{bar_color}] requêtes ({pct}%)")
             lines.append(f"[bold white]Requêtes restantes :[/bold white] [bold]{remaining}[/bold]")
+        else:
+            console.print("[bold red]✘ Réponse de quota invalide reçue du serveur.[/bold red]")
+            return 1
 
         if reset_at:
             lines.append(f"[bold white]Prochain renouvellement :[/bold white] [dim]{reset_at} (Minuit UTC)[/dim]")
 
         if acc_type == "anonymous":
-            lines.append("\n[italic yellow]💡 Astuce : Connectez-vous avec 'ezsh login' pour augmenter votre quota gratuitement ![/italic yellow]")
+            lines.append("\n[italic yellow]💡 Astuce : Connectez-vous avec 'ezsh login' pour passer à 25 requêtes par jour.[/italic yellow]")
 
         console.print(Panel("\n".join(lines), title="📊 Quotas et Utilisation ezShell", border_style="cyan"))
         return 0

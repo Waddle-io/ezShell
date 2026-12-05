@@ -76,7 +76,7 @@ def test_auth_client_login_success(tmp_path, monkeypatch):
                 return 400, {"error": "authorization_pending"}
             return 200, {
                 "token_type": "Bearer",
-                "user": {"id": "usr_123", "email": "coder@ezshell.dev", "plan": "premium"},
+                "user": {"id": "usr_123", "email": "coder@ezshell.dev", "plan": "free"},
             }
         return 400, {}
 

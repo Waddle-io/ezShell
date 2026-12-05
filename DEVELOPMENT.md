@@ -1,6 +1,6 @@
-# ezShell : guide développeur
+# ezShell : notes d'architecture historiques
 
-Ce document est pour **nous, l'équipe qui construit ezShell**. Le `README.md` à la racine s'adresse aux utilisateurs.
+> Ce document conserve les propositions d'architecture initiales et n'est pas un guide de configuration à jour. Pour l'état actuel du projet, les quotas, l'authentification et les instructions de développement, consulte [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) et [`web/README.md`](web/README.md).
 
 > **Statut des décisions.** Ce qui est marqué **[Décidé]** est acté. **[Proposé]** est une recommandation à valider ou à remplacer. **[À rechercher]** est un point technique à prouver par un prototype avant de s'engager. Ne traite pas un **[Proposé]** comme une vérité.
 
@@ -30,17 +30,17 @@ Ce document est pour **nous, l'équipe qui construit ezShell**. Le `README.md` �
 └──────────────────────┘                      └───────────┬────────────┘
         ▲                                                 │
         │ code court (flux d'appareil)           ┌────────▼─────────┐
-        └──── navigateur ─► /activate ──────────►│  Supabase Auth   │
+        └──── navigateur ─► /activate ──────────►│ Better Auth + PG│
                                                  └──────────────────┘
 ```
 
-**Pile [Proposé]** (cohérente avec ce que nous maîtrisons déjà) :
+**Pile actuelle** :
 
 | Couche | Choix |
 |--------|-------|
-| CLI | Python 3.10+, Rich (interface), httpx (HTTP), Typer ou argparse (commandes), pydantic (schémas) |
+| CLI | Python 3.10+, Rich (interface), httpx (HTTP), Typer (commandes), pydantic (schémas) |
 | Backend | Next.js (App Router) sur Vercel |
-| Auth et base | Supabase (Auth + Postgres) |
+| Auth et base | Better Auth + PostgreSQL |
 | IA | Groq via son API compatible OpenAI, derrière une interface abstraite |
 | Tests | pytest (CLI), Vitest (web), GitHub Actions |
 
@@ -76,7 +76,7 @@ ezshell/
 
 ## 4. Démarrer en local
 
-**Prérequis** : Python 3.10+, `uv`, Node 20+, `pnpm`, un projet Supabase de développement, une clé Groq de développement.
+**Prérequis** : Python 3.10+, `uv`, Node.js 20.19+, npm, PostgreSQL et une clé Groq de développement.
 
 ```bash
 git clone https://github.com/salomon-10/ezshell.git && cd ezshell
@@ -85,9 +85,11 @@ git clone https://github.com/salomon-10/ezshell.git && cd ezshell
 uv sync
 uv run ezsh --version
 
-# Backend
-cd web && pnpm install && cp .env.example .env.local   # puis remplis les variables
-pnpm dev                                               # http://localhost:3000
+# Service web
+cd web && npm ci && cp .env.example .env.local
+# Configure DATABASE_URL dans .env.local, puis :
+npm run db:migrate
+npm run dev                                            # http://localhost:3000
 ```
 
 Pointe le CLI vers ton backend local :
@@ -101,20 +103,7 @@ uv run ezsh
 
 ### Variables d'environnement
 
-`web/.env.example` :
-
-```bash
-GROQ_API_KEY=                      # serveur uniquement, jamais exposée au client
-LLM_MODEL=                         # nom du modèle, configurable sans redéployer le code
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=         # serveur uniquement
-TOKEN_PEPPER=                      # secret pour hacher les jetons d'appareil
-ANON_DAILY_LIMIT=10                # essai sans compte (requêtes par jour)
-FREE_DAILY_LIMIT=                  # compte gratuit : à définir
-GLOBAL_DAILY_SPEND_CAP=            # plafond global : au-delà, le service passe en mode limité
-KILL_SWITCH=0                      # 1 = désactive les appels au LLM
-```
+La liste des variables à jour est dans [`web/.env.example`](web/.env.example). Les quotas sont fixes : 5 requêtes par jour sans compte et 25 par jour pour un compte connecté; ils ne sont pas configurables par variable d'environnement.
 
 Côté CLI : `EZSH_API_URL`, `EZSH_MOCK_LLM`, `EZSH_DEBUG` (affiche les étapes, **jamais** le contenu des requêtes dans les journaux partagés).
 
@@ -274,7 +263,7 @@ Les règles vivent dans des fichiers lisibles et testés (un cas positif et un c
 
 - **Panneau inline avec Rich** sous le prompt, sans assombrir le terminal, historique intact. Un overlay plein écran (Textual) est une évolution, pas une exigence.
 - **Deux modes** pour éviter que la saisie de texte déclenche un raccourci : *résultat* (`Entrée`, `c`, `e`, `/`, `q`, `Esc`) et *saisie* (`Entrée` envoie, `Esc` revient). Voir le tableau du README.
-- **États à implémenter dès le MVP** : ouverture vide, chargement, résultat (risque faible / moyen / élevé), réponse incertaine, hors ligne, quota atteint, limite d'essai atteinte (proposition d'inscription), connexion en attente, erreur serveur.
+- **États à implémenter dès le MVP** : ouverture vide, chargement, résultat (risque faible / moyen / élevé), réponse incertaine, hors ligne, quota atteint, proposition de connexion, connexion en attente, erreur serveur.
 - **Terminal étroit** : prévoir une mise en page 80 colonnes.
 - Le risque est indiqué par un **libellé texte**, jamais par la seule couleur.
 
@@ -296,12 +285,13 @@ La sortie du modèle peut contenir des séquences d'échappement ANSI ou des car
 
 ## 9. Quotas, abus et coûts
 
-- **Essai anonyme** : `ANON_DAILY_LIMIT` par appareil et par jour, très bas.
-- **Compte gratuit** : `FREE_DAILY_LIMIT`.
+- **Sans compte** : 5 requêtes par jour UTC; les appareils derrière la même IP partagent le quota.
+- **Compte connecté** : 25 requêtes par jour UTC, partagées entre les appareils du compte.
+- **Remise à zéro** : compteurs atomiques dans `usage_daily`, renouvelés à minuit UTC; les erreurs amont remboursent la requête.
 - **Limite de débit** (rafale) par jeton et par IP ; limite stricte sur `/device/register`.
 - **Plafond global** (`GLOBAL_DAILY_SPEND_CAP`) et **coupe-circuit** (`KILL_SWITCH`) : à tester avant toute ouverture au public.
 - **Surveillance** : alerte quand le nombre de nouveaux appareils par heure dépasse un seuil.
-- **À vérifier** : les conditions d'utilisation actuelles de Groq pour un produit tiers, ses limites de débit, et le coût réel par requête mesuré sur le jeu de cas (section 11).
+- **À surveiller** : les conditions d'utilisation actuelles de Groq pour un produit tiers, ses limites de débit, et le coût réel par requête mesuré sur le jeu de cas (section 11).
 
 ---
 
@@ -375,8 +365,8 @@ uv run python -m evals.run --report
 | D5 | Cible principale et langue de l'interface | **[Ouvert]** |
 | D6 | Windows / PowerShell | **[Ouvert]**, hors MVP par défaut |
 | D7 | Vérification du nom `ezsh` / `ezShell` (PyPI, npm, Homebrew, marques) | **[À faire]** |
-| D8 | Licence du dépôt | **[Ouvert]** |
-| D9 | Modèle économique après l'essai gratuit | **[Ouvert]** |
+| D8 | Licence du dépôt | **MIT** |
+| D9 | Modèle économique du service hébergé | **[Ouvert]** ; aucune offre payante n'est active |
 
 ---
 
@@ -402,6 +392,6 @@ Chaque jalon a un critère de réussite vérifiable. Les durées dépendent du t
 1. La capture de la sortie d'erreur par `ezsh run` suffit-elle, ou faut-il viser tmux / une API de terminal ?
 2. Quel comportement quand la dernière commande a réussi mais que l'utilisateur pose quand même une question d'erreur ?
 3. Faut-il un mode multiligne pour les commandes générées ? (risque d'exécution à l'insertion)
-4. Quel seuil de requêtes gratuites rend le produit utile sans nous ruiner ?
+4. Quel plafond global et quelles alertes garantissent la maîtrise du coût du service ?
 5. Que faisons-nous du support français / anglais : une langue fixe, détectée, ou configurable ?
-6. Licence et gouvernance si des contributeurs externes arrivent.
+6. Quelles règles de gouvernance facilitent l'arrivée de contributeurs externes ?

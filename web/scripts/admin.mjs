@@ -1,14 +1,12 @@
 // Console d'administration minimale (DATABASE_URL requis). Usage : npm run admin -- <commande>
 //   stats [--days 14]                         usage réel : de quoi fixer les plafonds
-//   user list [--plan silver]                 liste des comptes
+//   user list                                 liste des comptes
 //   user show <email|id>                      détail + usage du jour + appareils
-//   user create <email> [--plan gold]          pré-crée un compte (lié au 1er login avec cet e-mail vérifié)
-//   user set-plan <email|id> <free|silver|gold|student>
-//   user set-limit <email|id> <n> [--days 7]  limite personnalisée (avec expiration optionnelle)
-//   user clear-limit <email|id>
+//   user create <email>                       pré-crée un compte (lié au 1er login avec cet e-mail vérifié)
 //   user ban <email|id> | user unban <email|id>
 //   setting list | get <clé> | set <clé> <valeur> | unset <clé>
 //   purge                                     ménage des compteurs et événements périmés
+import "./load-env.mjs";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 
@@ -90,10 +88,9 @@ async function user() {
   const [action, ref, arg] = positional;
   switch (action) {
     case "list": {
-      const plan = flag("plan", null);
       console.table((await db.query(
-        `SELECT id, email, github_login, plan, status, daily_limit_override AS limite, created_at::date::text AS cree
-         FROM users WHERE ($1::text IS NULL OR plan = $1) ORDER BY created_at DESC LIMIT 200`, [plan])).rows);
+        `SELECT id, email, github_login, status, created_at::date::text AS cree
+         FROM users ORDER BY created_at DESC LIMIT 200`)).rows);
       break;
     }
     case "show": {
@@ -106,34 +103,9 @@ async function user() {
       break;
     }
     case "create": {
-      const plan = flag("plan", "free");
       const id = randomUUID();
-      await db.query(`INSERT INTO users (id, email, plan) VALUES ($1, lower($2), $3)`, [id, ref, plan]);
-      console.log(`compte créé : ${ref} (${plan}) — il sera lié à la première connexion avec cet e-mail vérifié`);
-      break;
-    }
-    case "set-plan": {
-      if (!["free", "silver", "gold", "student"].includes(arg)) throw new Error("plan : free | silver | gold | student");
-      const u = await findUser(ref);
-      await db.query(`UPDATE users SET plan = $2 WHERE id = $1`, [u.id, arg]);
-      console.log(`${u.email ?? u.id} → ${arg}`);
-      break;
-    }
-    case "set-limit": {
-      const n = Number.parseInt(arg, 10);
-      if (!Number.isInteger(n) || n < 0) throw new Error("limite : entier ≥ 0");
-      const u = await findUser(ref);
-      const days = flag("days", null);
-      await db.query(
-        `UPDATE users SET daily_limit_override = $2, override_expires_at = CASE WHEN $3::int IS NULL THEN NULL ELSE now() + ($3::int || ' days')::interval END WHERE id = $1`,
-        [u.id, n, days ? Number.parseInt(days, 10) : null]);
-      console.log(`${u.email ?? u.id} : limite ${n}/jour${days ? ` pendant ${days} jours` : ""}`);
-      break;
-    }
-    case "clear-limit": {
-      const u = await findUser(ref);
-      await db.query(`UPDATE users SET daily_limit_override = NULL, override_expires_at = NULL WHERE id = $1`, [u.id]);
-      console.log("limite personnalisée retirée");
+      await db.query(`INSERT INTO users (id, email) VALUES ($1, lower($2))`, [id, ref]);
+      console.log(`compte créé : ${ref} — il sera lié à la première connexion avec cet e-mail vérifié`);
       break;
     }
     case "ban":
@@ -144,7 +116,7 @@ async function user() {
       break;
     }
     default:
-      throw new Error("user : list | show | create | set-plan | set-limit | clear-limit | ban | unban");
+      throw new Error("user : list | show | create | ban | unban");
   }
 }
 
@@ -189,5 +161,5 @@ try {
 }
 
 function readHelp() {
-  return "Commandes : stats | user (list, show, create, set-plan, set-limit, clear-limit, ban, unban) | setting (list, get, set, unset) | purge\nVoir l'en-tête de scripts/admin.mjs.";
+  return "Commandes : stats | user (list, show, create, ban, unban) | setting (list, get, set, unset) | purge\nVoir l'en-tête de scripts/admin.mjs.";
 }

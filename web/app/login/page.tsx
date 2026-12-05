@@ -10,13 +10,13 @@ import { authClient } from "@/lib/auth-client";
 const ERROR_MESSAGES: Record<string, string> = {
   INVALID_TOKEN: "Lien de connexion invalide, expiré ou déjà utilisé.",
   failed_to_create_session: "Impossible d'ouvrir la session : votre compte est peut-être suspendu.",
-  access_denied: "GitHub a refusé la connexion.",
-  state_mismatch: "La tentative de connexion GitHub a expiré. Veuillez réessayer.",
-  please_restart_the_process: "La tentative de connexion GitHub a expiré. Veuillez réessayer.",
-  unable_to_get_user_info: "GitHub n'a pas fourni les informations du compte.",
-  email_not_found: "GitHub n'a pas fourni d'adresse e-mail pour ce compte.",
-  account_not_linked: "Ce compte GitHub n'est pas lié à votre compte ezShell.",
-  oauth_provider_not_found: "La connexion GitHub n'est pas encore configurée sur ce serveur.",
+  access_denied: "Le fournisseur a refusé la connexion.",
+  state_mismatch: "La tentative de connexion a expiré. Veuillez réessayer.",
+  please_restart_the_process: "La tentative de connexion a expiré. Veuillez réessayer.",
+  unable_to_get_user_info: "Le fournisseur n'a pas fourni les informations du compte.",
+  email_not_found: "Le fournisseur n'a pas fourni d'adresse e-mail pour ce compte.",
+  account_not_linked: "Ce compte n'est pas lié à votre compte ezShell.",
+  oauth_provider_not_found: "Ce fournisseur de connexion n'est pas encore configuré sur ce serveur.",
 };
 
 function GitHubIcon() {
@@ -97,6 +97,28 @@ function LoginContent() {
     }
   }
 
+  async function handleGoogle() {
+    setMessage(null);
+    try {
+      if (newsletterOptIn) {
+        localStorage.setItem("ezshell_newsletter_optin", "true");
+      } else {
+        localStorage.removeItem("ezshell_newsletter_optin");
+      }
+      const { error } = await authClient.signIn.social({ provider: "google", callbackURL, errorCallbackURL });
+      if (error) {
+        setMessage({
+          type: "error",
+          text: error.status === 404
+            ? ERROR_MESSAGES.oauth_provider_not_found
+            : error.message || "Impossible de démarrer la connexion Google.",
+        });
+      }
+    } catch {
+      setMessage({ type: "error", text: "Erreur de connexion au serveur." });
+    }
+  }
+
   return (
     <div className="login-page">
       <div className="login-card">
@@ -149,7 +171,7 @@ function LoginContent() {
             </div>
             <p className="login-sent-title">Lien envoyé !</p>
             <p className="login-sent-desc">
-              Vérifiez <strong>{email}</strong> — le lien expire dans 10 minutes.
+              Vérifiez <strong>{email}</strong> — le lien expire dans 15 minutes.
             </p>
             <button className="login-back-btn" onClick={() => { setSent(false); setEmail(""); }}>
               Changer d&apos;adresse
@@ -161,6 +183,10 @@ function LoginContent() {
             <button type="button" onClick={handleGithub} className="login-github-btn">
               <GitHubIcon />
               Continuer avec GitHub
+            </button>
+            <button type="button" onClick={handleGoogle} className="login-github-btn">
+              <span aria-hidden="true" style={{ fontWeight: 700, fontSize: 17 }}>G</span>
+              Continuer avec Google
             </button>
 
             {/* Divider */}
