@@ -7,9 +7,9 @@ Une commande échoue ? `Alt+E` explique la cause et place une correction dans to
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
-![Version](https://img.shields.io/badge/version-0.3.4-orange)
+![Version](https://img.shields.io/badge/version-0.4.0-orange)
 
-[Site](https://ezshell.vercel.app) · [Fonctionnalités](#fonctionnalités) · [Installation](#installation) · [Utilisation](#utilisation) · [Licence](#licence)
+[Site](https://ezshell.vercel.app) · [Code source](https://github.com/Waddle-io/ezShell) · [Fonctionnalités](#fonctionnalités) · [Installation](#installation) · [Utilisation](#utilisation) · [Licence](#licence)
 
 <img src="assets/ezsh-terminal.png" alt="Aperçu d'ezShell : après « npm run dev » qui échoue avec « vite: command not found », le panneau ezShell explique que vite n'est pas installé et propose la commande npm install -D vite" width="860">
 
@@ -124,6 +124,10 @@ ezsh logout                   # Déconnexion et révocation de session
 ezsh usage                    # Affiche le quota journalier consommé, restant et l'heure de renouvellement
 ```
 
+Le service hébergé est gratuit : **5 requêtes par jour sans compte** et **25 par jour une fois connecté**. Les compteurs sont partagés entre les appareils d'un même compte et remis à zéro à minuit UTC. Sans compte, les appareils utilisant la même adresse IP partagent le quota. Un texte prêt à publier pour annoncer le lancement est disponible dans [`docs/launch-announcement.md`](docs/launch-announcement.md).
+
+La connexion au site accepte GitHub, Google et un lien magique envoyé par e-mail. Pour contribuer au projet sous licence MIT, consulte [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ### Autres modes
 
 ```bash
@@ -155,7 +159,7 @@ Aucune configuration n'est nécessaire. Variables utiles :
 
 - **Activation d'un terminal (`/activate`)** : saisie ou validation du code d'autorisation (RFC 8628).
 - **Dashboard utilisateur (`/dashboard`)** : consultation du compte, jauge de consommation quotidienne en direct, gestion et révocation des appareils autorisés.
-- **Console d'administration (`/admin`)** : tableau de bord réservé aux administrateurs (`ADMIN_EMAILS`) pour la gestion des utilisateurs (changement de plan, quota personnalisé, bannissement), statistiques globales d'usage, interrupteur d'urgence Kill Switch, et journal d'audit (`audit_logs`).
+- **Console d'administration (`/admin`)** : tableau de bord réservé aux administrateurs (`ADMIN_EMAILS`) pour la gestion des utilisateurs (rôle et suspension), les quotas fixes, les statistiques d'usage, l'interrupteur d'urgence Kill Switch et le journal d'audit (`audit_logs`).
 
 ### Configuration du serveur web (Next.js)
 
@@ -169,15 +173,19 @@ Variables d'environnement disponibles pour le backend hébergé :
 | `ADMIN_EMAILS` | Liste d'adresses email d'administrateurs séparées par des virgules |
 | `GITHUB_CLIENT_ID` | Identifiant client de l'application GitHub OAuth |
 | `GITHUB_CLIENT_SECRET` | Secret client de l'application GitHub OAuth (URL de callback : `<PUBLIC_BASE_URL>/api/auth/callback/github`) |
+| `GOOGLE_CLIENT_ID` | Identifiant client de l'application Google OAuth |
+| `GOOGLE_CLIENT_SECRET` | Secret client de l'application Google OAuth (URL de callback : `<PUBLIC_BASE_URL>/api/auth/callback/google`) |
 | `RESEND_API_KEY` | Clé d'API Resend pour l'envoi des liens magiques |
 | `EMAIL_FROM` | Adresse d'expédition des e-mails (ex: `ezShell <auth@ezshell.dev>`) |
 | `PUBLIC_BASE_URL` | URL publique de l'application web (ex: `https://ezshell.vercel.app`) |
+
+GitHub et Google OAuth sont facultatifs en développement. En production, configure les deux secrets de chaque fournisseur que tu actives. Les liens magiques nécessitent `RESEND_API_KEY` et `EMAIL_FROM`.
 
 ---
 
 ## Confidentialité
 
-Rien n'est envoyé tant que tu n'appuies pas sur `Alt+E`. Sont alors envoyés : ton OS et ton shell, le dossier courant (avec `~` à la place de ton nom), la dernière commande, son code de sortie et, si tu passes par `ezsh run`, la fin de sa sortie d'erreur (4 Ko max). Le service ne conserve pas le contenu des requêtes : seulement un jeton d'appareil haché et des compteurs de quota.
+Rien n'est envoyé tant que tu n'appuies pas sur `Alt+E`. Sont alors envoyés : ton OS et ton shell, le dossier courant (avec `~` à la place de ton nom), la dernière commande, son code de sortie et, si tu passes par `ezsh run`, la fin de sa sortie d'erreur (4 Ko max). Le service ne conserve pas le contenu des requêtes. Il conserve les informations nécessaires aux comptes et sessions, aux appareils autorisés et aux compteurs d'usage; les métriques techniques sont purgées après 90 jours.
 
 ---
 

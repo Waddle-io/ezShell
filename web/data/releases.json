@@ -86,16 +86,29 @@
       "important": [],
       "added": [
         "Nouvelle interface desktop ezShell avec l'icône officielle en tête de fenêtre et dans la fenêtre « À propos ».",
-        "Nouvelle grille de quotas et tarifs : 3 requêtes/jour sans compte, 5 pour un compte gratuit, 35 pour Silver ou le pass étudiant, 150 pour Gold.",
-        "Tarifs affichés en FCFA : Silver 600 FCFA/mois, Gold 1 200 FCFA/mois et pass étudiant 1 500 FCFA pour 3 mois.",
+        "Mise en place de quotas journaliers pour les appareils anonymes et les comptes.",
         "Console d'administration mise en page avec sidebar, tableau paginé, actions par utilisateur et export CSV des emails.",
         "Collecte des opt-in newsletter des comptes et inscription des visiteurs à la liste d'attente."
       ],
       "fixed": [
-        "Le quota est maintenant remis à zéro chaque jour à minuit UTC et appliqué côté serveur.",
-        "Le pass étudiant expire automatiquement après trois mois et rétrograde vers le plan gratuit.",
-        "Les anciennes limites premium ou illimitées sont migrées vers Silver ou Gold.",
-        "Les liens publics vers le dépôt ont été retirés de l'interface web."
+        "Le quota est maintenant remis à zéro chaque jour à minuit UTC et appliqué côté serveur."
+      ]
+    },
+    {
+      "version": "0.4.0",
+      "status": "released",
+      "date": "2026-12-05",
+      "important": [
+        "ezShell passe en open source sous licence MIT. Les anciens forfaits payants sont remplacés par un quota unique pour les comptes connectés."
+      ],
+      "added": [
+        "5 requêtes par jour sans compte et 25 par jour une fois connecté; le quota du compte est partagé entre ses appareils et renouvelé à minuit UTC.",
+        "Connexion Google sur le site, en complément de GitHub et du lien magique par e-mail.",
+        "Guide de contribution et annonce de lancement open source."
+      ],
+      "fixed": [
+        "Les liens magiques expirent au bout de 15 minutes, conformément au message affiché; les erreurs d'envoi sont remontées.",
+        "Les anciens réglages et dérogations de quotas sont supprimés; les anciens comptes sont migrés vers le quota standard."
       ]
     }
   ]

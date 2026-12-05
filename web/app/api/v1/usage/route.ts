@@ -1,7 +1,6 @@
 import { authenticate } from "@/lib/handlers";
 import { getWebSessionUser } from "@/lib/auth";
 import { getPool } from "@/lib/db";
-import { loadSettings } from "@/lib/settings";
 import { entitlement } from "@/lib/plans";
 import { nextUtcMidnight, readDaily } from "@/lib/quota";
 import { send } from "@/lib/http";
@@ -12,8 +11,6 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   try {
     const pool = getPool();
-    const settings = await loadSettings(pool);
-
     // 1. Authentification soit via Bearer token (CLI), soit via Cookie (Web)
     let authedDevice = await authenticate(req.headers.get("authorization"));
     let webUser = null;
@@ -24,12 +21,7 @@ export async function GET(req: Request) {
         authedDevice = {
           id: `web-${webUser.id}`,
           user_id: webUser.id,
-          plan: webUser.plan,
           status: webUser.status,
-          daily_limit_override: webUser.daily_limit_override,
-          override_expires_at: webUser.override_expires_at,
-          plan_started_at: webUser.plan_started_at,
-          plan_expires_at: webUser.plan_expires_at,
         };
       }
     }
@@ -38,7 +30,7 @@ export async function GET(req: Request) {
       return send({ status: 401, body: { error: "unauthorized", message: "Veuillez vous authentifier." } });
     }
 
-    const ent = entitlement(authedDevice, settings);
+    const ent = entitlement(authedDevice);
     if (ent.banned) {
       return send({ status: 403, body: { error: "banned", message: "Votre compte est suspendu." } });
     }

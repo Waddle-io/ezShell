@@ -18,6 +18,8 @@ export const env = {
   get betterAuthSecret() { return process.env.BETTER_AUTH_SECRET ?? ""; },
   get githubClientId() { return process.env.GITHUB_CLIENT_ID ?? ""; },
   get githubClientSecret() { return process.env.GITHUB_CLIENT_SECRET ?? ""; },
+  get googleClientId() { return process.env.GOOGLE_CLIENT_ID ?? ""; },
+  get googleClientSecret() { return process.env.GOOGLE_CLIENT_SECRET ?? ""; },
   get resendKey() { return process.env.RESEND_API_KEY ?? ""; },
   get emailFrom() { return process.env.EMAIL_FROM ?? ""; },
   get killSwitchEnv() { return process.env.KILL_SWITCH === "1"; },

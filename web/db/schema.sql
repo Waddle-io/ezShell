@@ -1,20 +1,18 @@
--- ezShell : schéma Neon/Postgres (DEVELOPMENT.md §6). Idempotent.
+-- ezShell : schéma Postgres. Idempotent.
 -- On NE stocke PAS : query, context, commande générée. Seulement des compteurs.
 
 CREATE TABLE IF NOT EXISTS devices (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   token_hash    text NOT NULL UNIQUE,            -- HMAC-SHA256(token, TOKEN_PEPPER)
-  user_id       text NULL,                       -- renseigné à la connexion (M3)
+  user_id       text NULL,                       -- renseigné quand l'appareil est lié à un compte
   ip_hash       text NOT NULL,                   -- limite d'enregistrements uniquement
   revoked_at    timestamptz NULL,
-  daily_used    integer NOT NULL DEFAULT 0,
-  daily_reset_at timestamptz NULL,
   created_at    timestamptz NOT NULL DEFAULT now(),
   last_seen_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS devices_ip_created_idx ON devices (ip_hash, created_at);
 
--- Flux d'appareil (M3) : créée dès maintenant pour figer le modèle de données.
+-- Flux d'autorisation d'appareil pour lier le CLI à un compte.
 CREATE TABLE IF NOT EXISTS device_codes (
   device_code_hash text PRIMARY KEY,
   user_code        text NOT NULL UNIQUE,
@@ -44,23 +42,20 @@ CREATE TABLE IF NOT EXISTS settings (
   value text NOT NULL
 );
 
+DELETE FROM settings
+WHERE key IN ('limit.anonymous', 'limit.free', 'anonymous_limit', 'free_limit');
+
 -- ---------------------------------------------------------------------------
--- v2 : comptes, plans, mesure. Additif et idempotent : rien n'est supprimé ni modifié.
+-- v2 : comptes, authentification et mesure.
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS users (
   id                   text PRIMARY KEY,                 -- uuid en texte (devices.user_id est de type text)
-  email                text NULL,                        -- toujours vérifié (GitHub ou lien magique)
+  email                text NULL,                        -- vérifié par OAuth ou lien magique
   github_id            text NULL,
   github_login         text NULL,
   role                 text NOT NULL DEFAULT 'user' CHECK (role IN ('user','admin')),
-  plan                 text NOT NULL DEFAULT 'free',
-  plan_started_at      timestamptz NULL,
-  plan_expires_at      timestamptz NULL,
-  daily_used           integer NOT NULL DEFAULT 0,
-  daily_reset_at       timestamptz NULL,
-  daily_limit_override integer NULL,                     -- champ historique, sans effet sur les quotas fixes
-  override_expires_at  timestamptz NULL,
+  plan                 text NOT NULL DEFAULT 'free' CHECK (plan = 'free'),
   status               text NOT NULL DEFAULT 'active' CHECK (status IN ('active','banned')),
   created_at           timestamptz NOT NULL DEFAULT now()
 );
@@ -68,23 +63,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS users_email_idx ON users (lower(email)) WHERE 
 CREATE UNIQUE INDEX IF NOT EXISTS users_github_idx ON users (github_id) WHERE github_id IS NOT NULL;
 
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='plan_started_at') THEN
-    ALTER TABLE users ADD COLUMN plan_started_at timestamptz NULL;
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='plan_expires_at') THEN
-    ALTER TABLE users ADD COLUMN plan_expires_at timestamptz NULL;
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='daily_used') THEN
-    ALTER TABLE users ADD COLUMN daily_used integer NOT NULL DEFAULT 0;
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='daily_reset_at') THEN
-    ALTER TABLE users ADD COLUMN daily_reset_at timestamptz NULL;
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='devices' AND column_name='daily_used') THEN
-    ALTER TABLE devices ADD COLUMN daily_used integer NOT NULL DEFAULT 0;
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='devices' AND column_name='daily_reset_at') THEN
-    ALTER TABLE devices ADD COLUMN daily_reset_at timestamptz NULL;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='users' AND column_name='plan') THEN
+    ALTER TABLE users ADD COLUMN plan text NOT NULL DEFAULT 'free';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='role') THEN
     ALTER TABLE users ADD COLUMN role text NOT NULL DEFAULT 'user';
@@ -97,20 +77,20 @@ DO $$ BEGIN
   END IF;
 END $$;
 
--- Migration des anciens plans vers la nouvelle grille.
+-- Les anciens comptes payants deviennent des comptes standards. Les compteurs de usage_daily restent inchangés.
 ALTER TABLE users DROP CONSTRAINT IF EXISTS users_plan_check;
-UPDATE users SET plan = 'silver' WHERE plan = 'premium';
-UPDATE users SET plan = 'gold' WHERE plan = 'unlimited';
-UPDATE users SET plan = 'free' WHERE plan NOT IN ('free', 'silver', 'gold', 'student');
-UPDATE users
-   SET plan_started_at = coalesce(plan_started_at, created_at),
-       daily_reset_at = coalesce(daily_reset_at, date_trunc('day', now())::timestamptz)
- WHERE plan_started_at IS NULL OR daily_reset_at IS NULL;
-UPDATE users
-   SET plan = 'free', plan_expires_at = NULL
- WHERE plan = 'student' AND plan_expires_at IS NOT NULL AND plan_expires_at <= now();
-ALTER TABLE users DROP CONSTRAINT IF EXISTS users_plan_check;
-ALTER TABLE users ADD CONSTRAINT users_plan_check CHECK (plan IN ('free','silver','gold','student'));
+UPDATE users SET plan = 'free' WHERE plan IS DISTINCT FROM 'free';
+ALTER TABLE users
+  DROP COLUMN IF EXISTS plan_started_at,
+  DROP COLUMN IF EXISTS plan_expires_at,
+  DROP COLUMN IF EXISTS daily_used,
+  DROP COLUMN IF EXISTS daily_reset_at,
+  DROP COLUMN IF EXISTS daily_limit_override,
+  DROP COLUMN IF EXISTS override_expires_at;
+ALTER TABLE users ADD CONSTRAINT users_plan_check CHECK (plan = 'free');
+ALTER TABLE devices
+  DROP COLUMN IF EXISTS daily_used,
+  DROP COLUMN IF EXISTS daily_reset_at;
 
 CREATE TABLE IF NOT EXISTS waitlist (
   email       text PRIMARY KEY,
@@ -118,7 +98,7 @@ CREATE TABLE IF NOT EXISTS waitlist (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
--- Journal d'audit pour la console admin (actions sensibles : ban, quota override, switch)
+-- Journal d'audit pour la console admin (suspension, paramètres, interrupteur d'urgence)
 CREATE TABLE IF NOT EXISTS audit_logs (
   id          bigserial PRIMARY KEY,
   at          timestamptz NOT NULL DEFAULT now(),
@@ -131,8 +111,8 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 CREATE INDEX IF NOT EXISTS audit_logs_at_idx ON audit_logs (at);
 
 -- ─── Better Auth ────────────────────────────────────────────────────────────
--- Better Auth réutilise la table `users` existante (mêmes ids, donc devices.user_id,
--- quotas et plans restent liés). Colonnes ajoutées une seule fois ; le rattrapage des
+-- Better Auth réutilise la table `users` existante (mêmes ids, donc devices.user_id
+-- et quotas restent liés). Colonnes ajoutées une seule fois ; le rattrapage des
 -- comptes existants ne s'exécute qu'à la création de `email_verified`.
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
@@ -165,8 +145,8 @@ CREATE INDEX IF NOT EXISTS session_user_idx ON session (user_id);
 
 CREATE TABLE IF NOT EXISTS account (
   id                       text PRIMARY KEY,
-  account_id               text NOT NULL,                 -- id du compte chez le fournisseur (GitHub : github_id)
-  provider_id              text NOT NULL,                 -- 'github', ...
+  account_id               text NOT NULL,                 -- id du compte chez le fournisseur
+  provider_id              text NOT NULL,                 -- 'github', 'google', ...
   user_id                  text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   access_token             text NULL,
   refresh_token            text NULL,
@@ -209,7 +189,7 @@ DROP TABLE IF EXISTS login_tokens;
 CREATE TABLE IF NOT EXISTS ask_metrics (
   id                bigserial PRIMARY KEY,
   at                timestamptz NOT NULL DEFAULT now(),
-  tier              text NOT NULL CHECK (tier IN ('anonymous','free','silver','gold','student')),
+  tier              text NOT NULL CHECK (tier IN ('anonymous','free')),
   mode              text NOT NULL,
   outcome           text NOT NULL,
   prompt_tokens     integer NULL,
@@ -218,5 +198,6 @@ CREATE TABLE IF NOT EXISTS ask_metrics (
   fingerprint       text NULL
 );
 ALTER TABLE ask_metrics DROP CONSTRAINT IF EXISTS ask_metrics_tier_check;
-ALTER TABLE ask_metrics ADD CONSTRAINT ask_metrics_tier_check CHECK (tier IN ('anonymous','free','silver','gold','student'));
+UPDATE ask_metrics SET tier = 'free' WHERE tier NOT IN ('anonymous', 'free');
+ALTER TABLE ask_metrics ADD CONSTRAINT ask_metrics_tier_check CHECK (tier IN ('anonymous','free'));
 CREATE INDEX IF NOT EXISTS ask_metrics_at_idx ON ask_metrics (at);

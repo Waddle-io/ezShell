@@ -20,13 +20,6 @@ const unavailable = (): Result => ({ status: 503, body: { error: "unavailable" }
 const unauthorized = (): Result => ({ status: 401, body: { error: "unauthorized" } });
 const banned = (): Result => ({ status: 403, body: { error: "banned" } });
 
-async function expireStudentPlans(pool: ReturnType<typeof getPool>): Promise<void> {
-  await pool.query(
-    `UPDATE users SET plan = 'free', plan_expires_at = NULL
-     WHERE plan = 'student' AND plan_expires_at IS NOT NULL AND plan_expires_at <= now()`,
-  );
-}
-
 /** Ajoute la dernière version publiée à une réponse : la CLI s'en sert pour son rappel quotidien. */
 function withVersion(r: Result, s: Settings): Result {
   return { ...r, headers: { ...r.headers, "x-ezsh-latest": latestReleased(s.latestVersion) } };
@@ -41,8 +34,7 @@ export async function authenticate(authHeader: string | null): Promise<AuthedDev
        UPDATE devices SET last_seen_at = now()
        WHERE token_hash = $1 AND revoked_at IS NULL RETURNING id, user_id, ip_hash
      )
-     SELECT d.id, d.user_id, d.ip_hash, u.plan, u.status, u.daily_limit_override, u.override_expires_at,
-            u.plan_started_at, u.plan_expires_at
+     SELECT d.id, d.user_id, d.ip_hash, u.status
      FROM d LEFT JOIN users u ON u.id = d.user_id`,
     [hashToken(token)],
   );
@@ -58,7 +50,6 @@ export async function registerDevice(ip: string): Promise<Result> {
   if (!gate.ok) return { status: 429, body: { scope: "register", reset_at: gate.resetAt } };
   const token = newDeviceToken();
   await pool.query(`INSERT INTO devices (token_hash, ip_hash) VALUES ($1, $2)`, [hashToken(token), ipHash]);
-  const s = await loadSettings(pool);
   return { status: 201, body: { device_token: token, limits: { daily: ANONYMOUS_PLAN.dailyQuota } } };
 }
 
@@ -77,9 +68,8 @@ export async function me(authHeader: string | null): Promise<Result> {
   const device = await authenticate(authHeader);
   if (!device) return unauthorized();
   const pool = getPool();
-  await expireStudentPlans(pool);
   const s = await loadSettings(pool);
-  const ent = entitlement(device, s);
+  const ent = entitlement(device);
   if (ent.banned) return withVersion(banned(), s);
   const used = await readDaily(pool, ent.subjectType, ent.subjectId);
   return withVersion(
@@ -113,14 +103,13 @@ export async function ask(
   const device = await authenticate(authHeader);
   if (!device) return unauthorized();
   const pool = getPool();
-  await expireStudentPlans(pool);
   const settings = await loadSettings(pool);
   return withVersion(await askAuthed(device, settings, rawBody, llm), settings);
 }
 
 async function askAuthed(device: AuthedDevice, settings: Settings, rawBody: unknown, llm: LLMProvider): Promise<Result> {
   const pool = getPool();
-  const ent = entitlement(device, settings);
+  const ent = entitlement(device);
   if (ent.banned) return banned();
   if (settings.killSwitch) return { status: 503, body: { error: "kill_switch" } };
 
