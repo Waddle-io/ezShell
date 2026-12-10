@@ -1,11 +1,11 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { recordAuditLog } from "./audit";
-import { getAuth } from "./better-auth";
 import { getPool } from "./db";
 import { env } from "./env";
+import { getHexclaveServer } from "./hexclave";
 import { hashToken, newDeviceToken } from "./tokens";
 
-// Conservé ici pour ne pas toucher aux imports existants (admin/*, github/callback, verify…).
+// Réexporté pour les routes admin et le dashboard (un seul import depuis "@/lib/auth").
 export { recordAuditLog };
 
 const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ23456789";
@@ -195,18 +195,70 @@ export async function approveDeviceAuthorization(userCode: string, userId: strin
 
 const USER_COLUMNS = `u.id, u.email, u.github_id, u.github_login, u.role, u.plan, u.status, u.created_at`;
 
-/** Cookie de session Better Auth (préfixe « ezsh », préfixé par __Secure- en HTTPS). */
-const BETTER_AUTH_COOKIE = /(?:^|;\s*)(?:__Secure-)?ezsh\.session_token=/;
-
-async function betterAuthUserId(cookieHeader: string): Promise<string | null> {
-  if (!BETTER_AUTH_COOKIE.test(cookieHeader)) return null;
+/** Utilisateur Hexclave porté par les cookies de la requête, ou null. */
+async function hexclaveUser(cookieHeader: string) {
   try {
-    const session = await getAuth().api.getSession({ headers: new Headers({ cookie: cookieHeader }) });
-    return session?.user.id ?? null;
+    return await getHexclaveServer().getUser({ tokenStore: { headers: new Headers({ cookie: cookieHeader }) } });
   } catch (e) {
-    console.error("[auth] Lecture de la session Better Auth impossible :", e);
+    console.error("[auth] Lecture de la session Hexclave impossible :", e);
     return null;
   }
+}
+
+type HexclaveUser = NonNullable<Awaited<ReturnType<typeof hexclaveUser>>>;
+
+/** Rattache un ancien compte (créé avant Hexclave, ou par `npm run admin`) : on garde son id, donc ses appareils et ses quotas. */
+async function claimExistingUser(authUserId: string, column: "github_id" | "email", value: string): Promise<string | null> {
+  const where = column === "email" ? "lower(email) = $2" : "github_id = $2";
+  const res = await getPool().query(
+    `UPDATE users SET auth_user_id = $1
+      WHERE id = (SELECT id FROM users WHERE auth_user_id IS NULL AND ${where} LIMIT 1)
+      RETURNING id`,
+    [authUserId, value],
+  );
+  return res.rows[0]?.id ?? null;
+}
+
+/**
+ * Id du compte ezShell correspondant à l'utilisateur Hexclave.
+ * La table `users` reste la source de vérité pour les appareils, quotas, rôle et suspension ;
+ * la ligne est créée à la première visite (rôle admin si l'e-mail est dans ADMIN_EMAILS).
+ */
+async function resolveLocalUserId(hx: HexclaveUser): Promise<string | null> {
+  const pool = getPool();
+  const linked = await pool.query(`SELECT id FROM users WHERE auth_user_id = $1`, [hx.id]);
+  if (linked.rowCount) return linked.rows[0].id;
+
+  const email = hx.primaryEmail?.toLowerCase() ?? null;
+  const providers = await hx.listOAuthProviders().catch(() => []);
+  const githubId = providers.find((p) => p.type === "github")?.accountId ?? null;
+
+  if (githubId) {
+    const id = await claimExistingUser(hx.id, "github_id", githubId);
+    if (id) return id;
+  }
+  // L'e-mail n'est un critère de rattachement que s'il est vérifié (sinon n'importe qui pourrait réclamer un compte).
+  if (email && hx.primaryEmailVerified) {
+    const id = await claimExistingUser(hx.id, "email", email);
+    if (id) return id;
+  }
+
+  const waitlist = email ? await pool.query(`SELECT 1 FROM waitlist WHERE lower(email) = $1 LIMIT 1`, [email]) : { rowCount: 0 };
+  const userId = randomUUID();
+  const created = await pool.query(
+    `INSERT INTO users (id, email, github_id, role, newsletter_opt_in, auth_user_id)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT (auth_user_id) DO NOTHING
+     RETURNING id`,
+    [userId, email, githubId, email && env.adminEmails.includes(email) ? "admin" : "user", (waitlist.rowCount ?? 0) > 0, hx.id],
+  );
+  if (!created.rowCount) {
+    // Deux premières requêtes simultanées : l'autre a créé la ligne.
+    const again = await pool.query(`SELECT id FROM users WHERE auth_user_id = $1`, [hx.id]);
+    return again.rows[0]?.id ?? null;
+  }
+  await recordAuditLog(userId, "user_registered", userId, { method: providers[0]?.type ?? "magic_link", email });
+  return userId;
 }
 
 async function loadUserRecord(userId: string): Promise<UserRecord | null> {
@@ -223,9 +275,17 @@ async function loadUserRecord(userId: string): Promise<UserRecord | null> {
   return user;
 }
 
-/** Utilisateur de la session web (cookie), ou null. Même forme de retour qu'avant la migration. */
+/** Utilisateur de la session web (cookies Hexclave), ou null. Un compte suspendu n'a pas de session. */
 export async function getWebSessionUser(cookieHeader: string | null): Promise<UserRecord | null> {
   if (!cookieHeader) return null;
-  const userId = await betterAuthUserId(cookieHeader);
-  return userId ? loadUserRecord(userId) : null;
+  const hx = await hexclaveUser(cookieHeader);
+  if (!hx) return null;
+  try {
+    const userId = await resolveLocalUserId(hx);
+    const user = userId ? await loadUserRecord(userId) : null;
+    return user && user.status !== "banned" ? user : null;
+  } catch (e) {
+    console.error("[auth] Rattachement du compte impossible :", e);
+    return null;
+  }
 }

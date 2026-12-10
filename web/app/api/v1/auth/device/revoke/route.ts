@@ -2,7 +2,6 @@ import { authenticate } from "@/lib/handlers";
 import { getPool } from "@/lib/db";
 import { getWebSessionUser, recordAuditLog } from "@/lib/auth";
 import { send } from "@/lib/http";
-import { hashToken, bearer } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

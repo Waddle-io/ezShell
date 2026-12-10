@@ -24,7 +24,7 @@ ruff check src tests
 
 ### Service web
 
-Le service web utilise Next.js, Better Auth et PostgreSQL. Node.js 20.19 ou plus récent est requis. Configurez `web/.env.local` à partir de [`web/.env.example`](web/.env.example), puis utilisez une base de données locale jetable pour les tests.
+Le service web utilise Next.js, Hexclave (connexion) et PostgreSQL. Node.js 20.19 ou plus récent est requis. Configurez `web/.env.local` à partir de [`web/.env.example`](web/.env.example), puis utilisez une base de données locale jetable pour les tests.
 
 ```bash
 cd web
