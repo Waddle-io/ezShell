@@ -4,19 +4,12 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { authClient } from "@/lib/auth-client";
+import { getHexclaveClient } from "@/lib/hexclave-client";
 
-// Codes d'erreur renvoyés par Better Auth dans ?error= (lien magique et GitHub).
+// Codes d'erreur renvoyés dans ?error= (lien magique, retour du fournisseur).
 const ERROR_MESSAGES: Record<string, string> = {
-  INVALID_TOKEN: "Lien de connexion invalide, expiré ou déjà utilisé.",
-  failed_to_create_session: "Impossible d'ouvrir la session : votre compte est peut-être suspendu.",
+  invalid_link: "Lien de connexion invalide, expiré ou déjà utilisé.",
   access_denied: "Le fournisseur a refusé la connexion.",
-  state_mismatch: "La tentative de connexion a expiré. Veuillez réessayer.",
-  please_restart_the_process: "La tentative de connexion a expiré. Veuillez réessayer.",
-  unable_to_get_user_info: "Le fournisseur n'a pas fourni les informations du compte.",
-  email_not_found: "Le fournisseur n'a pas fourni d'adresse e-mail pour ce compte.",
-  account_not_linked: "Ce compte n'est pas lié à votre compte ezShell.",
-  oauth_provider_not_found: "Ce fournisseur de connexion n'est pas encore configuré sur ce serveur.",
 };
 
 function GitHubIcon() {
@@ -47,7 +40,6 @@ function LoginContent() {
 
   const codeQuery = userCode ? `?user_code=${encodeURIComponent(userCode)}` : "";
   const callbackURL = userCode ? `/activate${codeQuery}` : "/dashboard";
-  const errorCallbackURL = `/login${codeQuery}`;
 
   async function handleMagicLink(e: React.FormEvent) {
     e.preventDefault();
@@ -62,9 +54,10 @@ function LoginContent() {
           body: JSON.stringify({ email, source: "login" }),
         });
       }
-      const { error } = await authClient.signIn.magicLink({ email, callbackURL, errorCallbackURL });
-      if (error) {
-        setMessage({ type: "error", text: error.message || "Échec de l'envoi." });
+      const callbackUrl = `${window.location.origin}/login/verify?next=${encodeURIComponent(callbackURL)}`;
+      const result = await getHexclaveClient().sendMagicLinkEmail(email, { callbackUrl });
+      if (result.status === "error") {
+        setMessage({ type: "error", text: "Impossible d'envoyer le lien de connexion. Réessayez dans un instant." });
       } else {
         setSent(true);
       }
@@ -75,7 +68,7 @@ function LoginContent() {
     }
   }
 
-  async function handleGithub() {
+  async function handleOAuth(provider: "github" | "google") {
     setMessage(null);
     try {
       if (newsletterOptIn) {
@@ -83,37 +76,7 @@ function LoginContent() {
       } else {
         localStorage.removeItem("ezshell_newsletter_optin");
       }
-      const { error } = await authClient.signIn.social({ provider: "github", callbackURL, errorCallbackURL });
-      if (error) {
-        setMessage({
-          type: "error",
-          text: error.status === 404
-            ? ERROR_MESSAGES.oauth_provider_not_found
-            : error.message || "Impossible de démarrer la connexion GitHub.",
-        });
-      }
-    } catch {
-      setMessage({ type: "error", text: "Erreur de connexion au serveur." });
-    }
-  }
-
-  async function handleGoogle() {
-    setMessage(null);
-    try {
-      if (newsletterOptIn) {
-        localStorage.setItem("ezshell_newsletter_optin", "true");
-      } else {
-        localStorage.removeItem("ezshell_newsletter_optin");
-      }
-      const { error } = await authClient.signIn.social({ provider: "google", callbackURL, errorCallbackURL });
-      if (error) {
-        setMessage({
-          type: "error",
-          text: error.status === 404
-            ? ERROR_MESSAGES.oauth_provider_not_found
-            : error.message || "Impossible de démarrer la connexion Google.",
-        });
-      }
+      await getHexclaveClient().signInWithOAuth(provider, { returnTo: callbackURL });
     } catch {
       setMessage({ type: "error", text: "Erreur de connexion au serveur." });
     }
@@ -180,11 +143,11 @@ function LoginContent() {
         ) : (
           <div className="login-options">
             {/* GitHub */}
-            <button type="button" onClick={handleGithub} className="login-github-btn">
+            <button type="button" onClick={() => handleOAuth("github")} className="login-github-btn">
               <GitHubIcon />
               Continuer avec GitHub
             </button>
-            <button type="button" onClick={handleGoogle} className="login-github-btn">
+            <button type="button" onClick={() => handleOAuth("google")} className="login-github-btn">
               <span aria-hidden="true" style={{ fontWeight: 700, fontSize: 17 }}>G</span>
               Continuer avec Google
             </button>
