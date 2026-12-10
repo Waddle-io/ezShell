@@ -4,14 +4,14 @@ import { POST as approve } from "@/app/api/v1/auth/device/approve/route";
 import { POST as deviceCode } from "@/app/api/v1/auth/device/code/route";
 import { POST as deviceToken } from "@/app/api/v1/auth/device/token/route";
 import { GET as usage } from "@/app/api/v1/usage/route";
-import { getAuth, resetAuthForTests } from "@/lib/better-auth";
 import { closePool } from "@/lib/db";
+import { hexclaveCookie } from "./hexclave-fake";
 import { resetDb, setupEnv } from "./helpers";
 
-const sent = vi.hoisted(() => [] as Array<{ email: string; url: string }>);
-vi.mock("@/lib/mailer", () => ({
-  sendLoginEmail: async (email: string, url: string) => { sent.push({ email, url }); },
-}));
+vi.mock("@/lib/hexclave", async () => {
+  const { fakeHexclaveServer } = await import("./hexclave-fake");
+  return { getHexclaveServer: () => fakeHexclaveServer };
+});
 
 const BASE = "http://localhost:3000";
 let db: pg.Pool;
@@ -22,22 +22,16 @@ const json = (body: unknown, headers: Record<string, string> = {}) => ({
   body: JSON.stringify(body),
 });
 
-async function login(email: string): Promise<string> {
-  sent.length = 0;
-  await getAuth().handler(new Request(`${BASE}/api/auth/sign-in/magic-link`, json({ email }, { origin: BASE })));
-  const res = await getAuth().handler(new Request(sent[0].url, { headers: { origin: BASE } }));
-  return res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
-}
+const login = (email: string) => hexclaveCookie({ email });
 
 beforeAll(async () => { db = await resetDb(); });
 afterAll(async () => { await closePool(); await db.end(); });
 beforeEach(async () => {
-  setupEnv({ BETTER_AUTH_SECRET: "test-secret-0123456789abcdef0123456789abcdef", PUBLIC_BASE_URL: BASE });
-  resetAuthForTests();
+  setupEnv({ PUBLIC_BASE_URL: BASE });
   await db.query("TRUNCATE device_codes, audit_logs, devices, users CASCADE");
 });
 
-describe("connexion d'un terminal (device flow) avec une session Better Auth", () => {
+describe("connexion d'un terminal (device flow) avec une session web", () => {
   it("code → attente → approbation depuis le navigateur → jeton → quota", async () => {
     // 1. le terminal demande un code
     const codeRes = await deviceCode(new Request(`${BASE}/api/v1/auth/device/code`, json({})));
@@ -50,8 +44,8 @@ describe("connexion d'un terminal (device flow) avec une session Better Auth", (
     expect(pending.status).toBe(400);
     expect(((await pending.json()) as { error: string }).error).toBe("authorization_pending");
 
-    // 3. l'utilisateur se connecte (lien magique) puis approuve le code
-    const cookie = await login("cli@example.com");
+    // 3. l'utilisateur se connecte puis approuve le code
+    const cookie = login("cli@example.com");
     const ok = await approve(new Request(`${BASE}/api/v1/auth/device/approve`, json({ user_code: code.user_code }, { cookie })));
     expect(ok.status).toBe(200);
 
@@ -73,7 +67,7 @@ describe("connexion d'un terminal (device flow) avec une session Better Auth", (
     const anon = await approve(new Request(`${BASE}/api/v1/auth/device/approve`, json({ user_code: code.user_code })));
     expect(anon.status).toBe(401);
 
-    const cookie = await login("cli2@example.com");
+    const cookie = login("cli2@example.com");
     const bad = await approve(new Request(`${BASE}/api/v1/auth/device/approve`, json({ user_code: "ZZZZ-9999" }, { cookie })));
     expect(bad.status).toBeGreaterThanOrEqual(400);
   });

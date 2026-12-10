@@ -169,17 +169,15 @@ Variables d'environnement disponibles pour le backend hébergé :
 |---|---|
 | `DATABASE_URL` | Chaîne de connexion PostgreSQL (ex: Neon) |
 | `TOKEN_PEPPER` | Clé secrète de hachage HMAC-SHA256 pour les jetons d'appareil |
-| `BETTER_AUTH_SECRET` | Secret de Better Auth (≥ 32 caractères, `openssl rand -hex 32`), distinct de `TOKEN_PEPPER` ; signe les cookies de session |
+| `NEXT_PUBLIC_HEXCLAVE_PROJECT_ID` | Identifiant du projet [Hexclave](https://hexclave.com) (ex Stack Auth), qui gère la connexion |
+| `NEXT_PUBLIC_HEXCLAVE_PUBLISHABLE_CLIENT_KEY` | Clé publique du projet Hexclave |
+| `HEXCLAVE_SECRET_SERVER_KEY` | Clé secrète serveur du projet Hexclave (ne jamais l'exposer au client) |
 | `ADMIN_EMAILS` | Liste d'adresses email d'administrateurs séparées par des virgules |
-| `GITHUB_CLIENT_ID` | Identifiant client de l'application GitHub OAuth |
-| `GITHUB_CLIENT_SECRET` | Secret client de l'application GitHub OAuth (URL de callback : `<PUBLIC_BASE_URL>/api/auth/callback/github`) |
-| `GOOGLE_CLIENT_ID` | Identifiant client de l'application Google OAuth |
-| `GOOGLE_CLIENT_SECRET` | Secret client de l'application Google OAuth (URL de callback : `<PUBLIC_BASE_URL>/api/auth/callback/google`) |
-| `RESEND_API_KEY` | Clé d'API Resend pour l'envoi des liens magiques |
+| `RESEND_API_KEY` | Clé d'API Resend pour la confirmation d'inscription à la liste d'attente |
 | `EMAIL_FROM` | Adresse d'expédition des e-mails (ex: `ezShell <auth@ezshell.dev>`) |
 | `PUBLIC_BASE_URL` | URL publique de l'application web (ex: `https://ezshell.vercel.app`) |
 
-GitHub et Google OAuth sont facultatifs en développement. En production, configure les deux secrets de chaque fournisseur que tu actives. Les liens magiques nécessitent `RESEND_API_KEY` et `EMAIL_FROM`.
+GitHub, Google et le lien magique s'activent dans le dashboard Hexclave (fournisseurs OAuth, domaines de confiance, expéditeur des e-mails de connexion). Ajoute `<PUBLIC_BASE_URL>` aux domaines de confiance du projet.
 
 ---
 

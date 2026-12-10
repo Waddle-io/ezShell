@@ -30,7 +30,7 @@
 └──────────────────────┘                      └───────────┬────────────┘
         ▲                                                 │
         │ code court (flux d'appareil)           ┌────────▼─────────┐
-        └──── navigateur ─► /activate ──────────►│ Better Auth + PG│
+        └──── navigateur ─► /activate ──────────►│ Hexclave + PG  │
                                                  └──────────────────┘
 ```
 
@@ -40,7 +40,7 @@
 |--------|-------|
 | CLI | Python 3.10+, Rich (interface), httpx (HTTP), Typer (commandes), pydantic (schémas) |
 | Backend | Next.js (App Router) sur Vercel |
-| Auth et base | Better Auth + PostgreSQL |
+| Auth et base | Hexclave (connexion) + PostgreSQL |
 | IA | Groq via son API compatible OpenAI, derrière une interface abstraite |
 | Tests | pytest (CLI), Vitest (web), GitHub Actions |
 

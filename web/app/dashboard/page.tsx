@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import { getHexclaveClient } from "@/lib/hexclave-client";
 import { PLANS } from "@/lib/plans";
 import styles from "./dashboard.module.css";
 
@@ -13,6 +13,7 @@ interface UsageData {
     id: string;
     email: string | null;
     github_login: string | null;
+    github_id: string | null;
     plan: "free";
     role: "user" | "admin";
     created_at: string;
@@ -90,7 +91,7 @@ export default function DashboardPage() {
   }
 
   async function handleLogout() {
-    await authClient.signOut();
+    await getHexclaveClient().signOut({ redirectUrl: "/login" });
     router.push("/login");
   }
 
@@ -256,7 +257,7 @@ export default function DashboardPage() {
             </div>
             <div className={styles.detailItem}>
               <span className={styles.detailLabel}>GitHub :</span>
-              <span className={styles.detailValue}>{user?.github_login ? `@${user.github_login}` : "Non lié"}</span>
+              <span className={styles.detailValue}>{user?.github_login ? `@${user.github_login}` : user?.github_id ? "Lié" : "Non lié"}</span>
             </div>
           </div>
         </section>
