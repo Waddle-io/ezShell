@@ -44,7 +44,7 @@ export async function GET(req: Request) {
     let registeredDevices: Array<Record<string, unknown>> = [];
     if (authedDevice.user_id) {
       const uRes = await pool.query(
-        `SELECT id, email, github_login, plan, role, status, created_at
+        `SELECT id, email, github_login, github_id, plan, role, status, created_at
          FROM users WHERE id = $1`,
         [authedDevice.user_id],
       );
