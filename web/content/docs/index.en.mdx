@@ -1,0 +1,51 @@
+---
+title: Overview
+description: Open-source (MIT) terminal assistant. Diagnose shell errors and translate plain language into commands right in your prompt.
+icon: Compass
+---
+
+**ezShell** inspects your last failed command (or a natural-language request) when you press <Kbd>Alt</Kbd> + <Kbd>E</Kbd> and inserts the suggested command into your prompt **without ever executing it automatically**.
+
+<Callout type="info" title="Open source, MIT license">
+  Source code is open to inspect, modify, and self-host. The repository is on [GitHub](https://github.com/Waddle-io/ezShell).
+</Callout>
+
+## Get started
+
+<Cards>
+  <Card
+    icon={<CircleCheck className="size-4" />}
+    title="Requirements"
+    description="Supported OSes, Python, pipx, shells, and API key options."
+    href="/docs/en/get-started/requirements"
+  />
+  <Card
+    icon={<Download className="size-4" />}
+    title="Install"
+    description="Debian/Ubuntu, Fedora, Arch Linux, macOS, and Windows."
+    href="/docs/en/get-started/install"
+  />
+  <Card
+    icon={<SquareTerminal className="size-4" />}
+    title="Shell setup"
+    description="Enable Zsh, Bash, Fish, or PowerShell and test Alt+E."
+    href="/docs/en/get-started/shell-setup"
+  />
+  <Card
+    icon={<Terminal className="size-4" />}
+    title="CLI"
+    description="ezsh commands, environment variables, and clean uninstall."
+    href="/docs/en/reference/cli"
+  />
+</Cards>
+
+## Specifications
+
+| | |
+|---|---|
+| **Shortcut** | <Kbd>Alt</Kbd> + <Kbd>E</Kbd> (customizable) |
+| **OSes** | Linux (Debian/Ubuntu, Fedora, Arch, Wayland/Hyprland), macOS, Windows (PowerShell / WSL) |
+| **Shells** | Zsh, Bash, Fish, PowerShell |
+| **Package** | `pipx install ezshell` |
+| **Interfaces** | Inline panel, full-screen TUI, desktop window (Wayland / Hyprland) |
+| **Security** | Local redaction, then a second pass on the server; request content is not stored |

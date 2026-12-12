@@ -61,7 +61,7 @@
   gap: var(--sp-2);
   margin-left: auto;
 }
-.desktopOnly {
+.actions .desktopOnly {
   display: none;
 }
 .iconBtn {
@@ -99,11 +99,21 @@
   .links {
     display: flex;
   }
-  .desktopOnly {
+  .actions .desktopOnly {
     display: inline-flex;
   }
   .menuBtn,
   .panel {
     display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .inner {
+    width: min(var(--container), calc(100% - 24px));
+    gap: var(--sp-2);
+  }
+  .actions {
+    gap: var(--sp-1);
   }
 }

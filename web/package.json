@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "postinstall": "fumadocs-mdx",
     "db:migrate": "node scripts/migrate.mjs",
     "admin": "node scripts/admin.mjs"
   },
@@ -16,6 +17,10 @@
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@hexclave/next": "^1.0.139",
+    "fumadocs-core": "^15.8.5",
+    "fumadocs-mdx": "^12.0.3",
+    "fumadocs-ui": "^15.8.5",
+    "lucide-react": "^1.91.0",
     "next": "^15.5.29",
     "pg": "^8.13.0",
     "react": "^19.0.0",
@@ -24,9 +29,12 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdx": "^2.0.14",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.11.0",
     "@types/react": "^19.0.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.6.0",
     "vitest": "^4.1.12"
   },

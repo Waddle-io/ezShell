@@ -63,3 +63,9 @@
     order: 2;
   }
 }
+
+@media (max-width: 768px) {
+  .section {
+    padding: var(--sp-6) 0;
+  }
+}

@@ -1,0 +1,19 @@
+/* Tailwind v4 + Fumadocs UI : chargé uniquement par app/docs/[lang]/layout.tsx. */
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+@source "../../node_modules/fumadocs-ui/dist/**/*.js";
+@source "../../mdx-components.tsx";
+
+/* Identité ezShell : même accent que le reste du site, clair et sombre */
+:root {
+  --color-fd-primary: #0369a1;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-ring: #0369a1;
+}
+.dark {
+  --color-fd-primary: #38bdf8;
+  --color-fd-primary-foreground: #04131c;
+  --color-fd-ring: #38bdf8;
+}
