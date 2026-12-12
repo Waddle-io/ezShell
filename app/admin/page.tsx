@@ -1,5 +1,6 @@
 "use client";
 
+import ThemeToggle from "../_ui/ThemeToggle";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -310,6 +311,7 @@ export default function AdminPage() {
             <span className={styles.adminBadge}>Console admin</span>
           </div>
           <div className={styles.headerActions}>
+            <ThemeToggle />
             <span className={styles.statusPill} title="État du service LLM">
               <span className={`${styles.dot} ${killSwitch ? styles.dotDanger : ""}`} />
               {killSwitch ? "Service suspendu" : "Service actif"}
