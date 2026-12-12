@@ -1,0 +1,54 @@
+---
+title: Hooks shell
+description: Activer ezShell dans Zsh, Bash, Fish ou PowerShell et tester Alt+E.
+icon: SquareTerminal
+---
+
+## Installation automatique
+
+```bash
+ezsh init --install
+```
+
+## Configuration manuelle
+
+<Tabs items={['Zsh', 'Bash', 'Fish', 'PowerShell']}>
+  <Tab value="Zsh">
+    ```zsh
+    # ~/.zshrc
+    eval "$(ezsh init zsh)"
+    ```
+  </Tab>
+  <Tab value="Bash">
+    ```bash
+    # ~/.bashrc
+    eval "$(ezsh init bash)"
+    ```
+  </Tab>
+  <Tab value="Fish">
+    ```fish
+    # ~/.config/fish/config.fish
+    ezsh init fish | source
+    ```
+  </Tab>
+  <Tab value="PowerShell">
+    ```powershell
+    # $PROFILE
+    Invoke-Expression (& ezsh init powershell | Out-String)
+    ```
+  </Tab>
+</Tabs>
+
+Recharge ensuite ton shell (`source ~/.zshrc`, `source ~/.bashrc`, etc.).
+
+## Premier test
+
+1. Lance une commande erronée : `git psuh`
+2. Appuie sur <Kbd>Alt</Kbd> + <Kbd>E</Kbd>
+3. Vérifie la cause et le niveau de risque (faible, moyen ou élevé)
+4. Appuie sur <Kbd>Entrée</Kbd> pour insérer `git push` dans ton prompt (ou <Kbd>q</Kbd> / <Kbd>Esc</Kbd> pour fermer sans rien faire)
+
+
+<Callout type="success" title="Tout est prêt !">
+  Découvre maintenant les [Modes](/docs/fr/guides/modes) et les [Raccourcis & UI](/docs/fr/guides/interfaces-shortcuts) pour adapter ezShell à ton terminal.
+</Callout>

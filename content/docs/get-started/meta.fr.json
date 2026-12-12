@@ -1,0 +1,10 @@
+{
+  "title": "Prise en main",
+  "icon": "Rocket",
+  "defaultOpen": true,
+  "pages": [
+    "requirements",
+    "install",
+    "shell-setup"
+  ]
+}
