@@ -197,9 +197,9 @@ function LoginContent() {
 
         {/* Footnote */}
         <p className="login-footnote">
-          En vous connectant, vous acceptez nos{" "}
-          <a href="/#confidentialite">conditions de confidentialité</a>.
-          Aucune donnée de vos requêtes n&apos;est stockée.
+          En te connectant, tu acceptes notre{" "}
+          <Link href="/confidentialite">politique de confidentialité</Link>.
+          Le contenu de tes requêtes n&apos;est pas stocké.
         </p>
       </div>
     </div>

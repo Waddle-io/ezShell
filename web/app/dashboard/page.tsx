@@ -1,5 +1,6 @@
 "use client";
 
+import ThemeToggle from "../_ui/ThemeToggle";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -131,6 +132,7 @@ export default function DashboardPage() {
             )}
           </div>
           <div className={styles.userActions}>
+            <ThemeToggle />
             <span className={styles.email}>{user?.email || user?.github_login}</span>
             <button
               onClick={handleLogout}
