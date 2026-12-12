@@ -1,6 +1,4 @@
-"use client";
-
-import CopyButton from "../CopyButton";
+import CopyCommand from "../_ui/CopyCommand";
 
 const PIPX_COMMANDS = [
   ["Debian / Ubuntu", "sudo apt install pipx && pipx ensurepath"],
@@ -24,10 +22,9 @@ export default function PipxHelp() {
 
         <div style={{ display: "grid", gap: "8px" }}>
           {PIPX_COMMANDS.map(([sys, cmd]) => (
-            <div key={sys} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "6px 10px", background: "var(--code)", border: "1px solid var(--border)", borderRadius: "6px" }}>
-              <span style={{ fontSize: "12px", color: "var(--text-dim)", minWidth: "140px" }}>{sys}</span>
-              <code style={{ fontSize: "12px", color: "var(--code-text)", flex: 1, overflowX: "auto" }}>{cmd}</code>
-              <CopyButton value={cmd} compact label={`Copier pour ${sys}`} />
+            <div key={sys} style={{ display: "grid", gridTemplateColumns: "minmax(120px, auto) minmax(0, 1fr)", alignItems: "center", gap: "12px" }}>
+              <span style={{ fontSize: "12px", color: "var(--text-dim)" }}>{sys}</span>
+              <CopyCommand value={cmd} prompt={false} label={`Copier pour ${sys}`} />
             </div>
           ))}
         </div>

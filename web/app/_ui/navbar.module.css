@@ -1,0 +1,109 @@
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: var(--nav-h);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: min(var(--container), calc(100% - 32px));
+  height: 100%;
+  margin: 0 auto;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  font: 700 1.05rem / 1 var(--sans);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.brand img {
+  width: 26px;
+  height: 26px;
+}
+.brandAccent {
+  color: var(--accent);
+}
+.links {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: var(--sp-4);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+.link:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+.desktopOnly {
+  display: none;
+}
+.iconBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.iconBtn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.panel {
+  position: absolute;
+  top: calc(var(--nav-h) - 1px);
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) 16px var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: var(--shadow-md);
+}
+.panel .link {
+  min-height: 44px;
+  font-size: var(--fs-md);
+}
+@media (min-width: 820px) {
+  .links {
+    display: flex;
+  }
+  .desktopOnly {
+    display: inline-flex;
+  }
+  .menuBtn,
+  .panel {
+    display: none;
+  }
+}
