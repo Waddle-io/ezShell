@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
-import InteractiveBackground from "./InteractiveBackground";
-import ThemeToggle from "./ThemeToggle";
+import Chrome from "./_ui/Chrome";
+import Footer from "./_ui/Footer";
+import Navbar from "./_ui/Navbar";
+import "./styles/tokens.css";
 import "./globals.css";
+import "./_ui/auth.css";
 
 // Polices auto-hébergées via Fontsource : le build ne dépend plus de fonts.googleapis.com.
-const spaceGrotesk = localFont({
-  src: "../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",
-  variable: "--font-heading",
-  display: "swap",
-  weight: "300 700",
-});
-
+// Une police d'interface (Inter) et une police monospace (JetBrains Mono).
 const inter = localFont({
   src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
   variable: "--font-sans",
@@ -42,20 +39,19 @@ export const metadata: Metadata = {
   },
 };
 
+// Thème posé avant le premier rendu (préférence enregistrée, sinon prefers-color-scheme) : pas de flash.
+const THEME_SCRIPT = `(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("ezshell-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.dataset.theme=t}catch(e){d.dataset.theme="dark"}})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" suppressHydrationWarning className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="fr" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("ezshell-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}})();`,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
-        <InteractiveBackground />
-        {children}
-        <ThemeToggle />
+        <Chrome navbar={<Navbar />} footer={<Footer />}>
+          {children}
+        </Chrome>
       </body>
     </html>
   );

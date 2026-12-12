@@ -147,7 +147,7 @@ function ActivateContent() {
 
 export default function ActivatePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+    <Suspense fallback={<div className="auth-page" />}>
       <ActivateContent />
     </Suspense>
   );
