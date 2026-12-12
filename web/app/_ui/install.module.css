@@ -1,0 +1,37 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: var(--sp-3);
+}
+.tab {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: 500 var(--fs-xs) / 1 var(--mono);
+  cursor: pointer;
+}
+.tab:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.tabOn {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.panel {
+  display: grid;
+  gap: var(--sp-2);
+}
+.file {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.file code {
+  color: var(--text);
+}

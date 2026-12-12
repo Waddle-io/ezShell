@@ -1,0 +1,151 @@
+/* Button, Tag, Card, CopyCommand */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font: 600 var(--fs-sm) / 1 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.sm {
+  min-height: 34px;
+  padding: 0 12px;
+}
+.md {
+  min-height: 42px;
+  padding: 0 18px;
+}
+.lg {
+  min-height: 50px;
+  padding: 0 24px;
+  font-size: var(--fs-md);
+}
+.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.primary:hover {
+  background: var(--accent-strong);
+}
+.secondary {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.secondary:hover {
+  background: var(--surface-hover);
+}
+.ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+.ghost:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.block {
+  width: 100%;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: 500 var(--fs-xs) / 1.4 var(--mono);
+  white-space: nowrap;
+}
+.tagAccent {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.tagOk {
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  color: var(--success);
+}
+.tagWarn {
+  border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+  color: var(--warning);
+}
+.tagDanger {
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  color: var(--danger);
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-sm);
+}
+.cardHover {
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.cardHover:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--term-border);
+  border-radius: var(--r-md);
+  background: var(--term-bg);
+  color: var(--term-text);
+  font: 400 var(--fs-sm) / 1.5 var(--mono);
+}
+.copyPrompt {
+  color: var(--term-dim);
+  user-select: none;
+}
+.copyCode {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.copyCode::-webkit-scrollbar {
+  display: none;
+}
+.copyBtn {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--term-border);
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--term-text);
+  font: 600 var(--fs-xs) / 1 var(--sans);
+  cursor: pointer;
+}
+.copyBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.copied {
+  color: var(--term-ok);
+}
