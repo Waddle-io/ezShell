@@ -1,4 +1,5 @@
 .frame {
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: var(--r-lg);
@@ -12,6 +13,7 @@
 }
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
@@ -23,6 +25,7 @@
 }
 .body {
   display: grid;
+  min-width: 0;
   gap: var(--sp-3);
   padding: var(--sp-4);
 }
@@ -46,6 +49,8 @@
 }
 .cmd {
   display: block;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   padding: 8px 12px;
   border: 1px solid var(--border);
@@ -69,6 +74,7 @@
 }
 .riskRow {
   display: grid;
+  min-width: 0;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--sp-3);
   align-items: center;
@@ -81,7 +87,11 @@
 }
 .split {
   display: grid;
+  min-width: 0;
   gap: var(--sp-3);
+}
+.split > div {
+  min-width: 0;
 }
 .label {
   margin-bottom: 6px;

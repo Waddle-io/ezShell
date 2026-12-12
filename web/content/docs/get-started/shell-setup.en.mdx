@@ -1,0 +1,54 @@
+---
+title: Shell setup
+description: Enable ezShell in Zsh, Bash, Fish, or PowerShell and test Alt+E.
+icon: SquareTerminal
+---
+
+## Automatic setup
+
+```bash
+ezsh init --install
+```
+
+## Manual setup
+
+<Tabs items={['Zsh', 'Bash', 'Fish', 'PowerShell']}>
+  <Tab value="Zsh">
+    ```zsh
+    # ~/.zshrc
+    eval "$(ezsh init zsh)"
+    ```
+  </Tab>
+  <Tab value="Bash">
+    ```bash
+    # ~/.bashrc
+    eval "$(ezsh init bash)"
+    ```
+  </Tab>
+  <Tab value="Fish">
+    ```fish
+    # ~/.config/fish/config.fish
+    ezsh init fish | source
+    ```
+  </Tab>
+  <Tab value="PowerShell">
+    ```powershell
+    # $PROFILE
+    Invoke-Expression (& ezsh init powershell | Out-String)
+    ```
+  </Tab>
+</Tabs>
+
+Reload your shell configuration (`source ~/.zshrc`, `source ~/.bashrc`, etc.).
+
+## Quick test
+
+1. Run a failing command: `git psuh`
+2. Press <Kbd>Alt</Kbd> + <Kbd>E</Kbd>
+3. Review the cause and risk level (low, medium or high)
+4. Press <Kbd>Enter</Kbd> to insert `git push` into your prompt (or <Kbd>q</Kbd> / <Kbd>Esc</Kbd> to close without doing anything)
+
+
+<Callout type="success" title="You're ready to go!">
+  Next, explore [Modes](/docs/en/guides/modes) and [Shortcuts & UI](/docs/en/guides/interfaces-shortcuts) to tailor ezShell to your workflow.
+</Callout>

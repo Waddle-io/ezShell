@@ -1,0 +1,27 @@
+---
+title: Shortcuts & UI
+description: Inline panel, TUI, Wayland / Hyprland desktop window and keyboard shortcuts.
+icon: LayoutGrid
+---
+
+## Interfaces
+
+| Interface | Usage |
+|---|---|
+| **Inline panel** | Appears under the prompt in any terminal (local or SSH) |
+| **Full-terminal TUI** | Full-screen view to read the cause, explanation and assumptions (`ezsh --tui`) |
+| **Desktop window** | Lightweight graphical window (Wayland / Hyprland) that leaves the terminal buffer untouched |
+
+## Shortcuts
+
+| Key | Action |
+|---|---|
+| <Kbd>Alt</Kbd> + <Kbd>E</Kbd> | Trigger ezShell (customizable, with conflict detection) |
+| <Kbd>Enter</Kbd> (<Kbd>↵</Kbd>) | Insert the command into the prompt without running it |
+| <Kbd>e</Kbd> | Edit the command before inserting it |
+| <Kbd>c</Kbd> | Copy the command |
+| <Kbd>/</Kbd> | Ask a question in natural language |
+| <Kbd>y</Kbd> | Explicitly confirm inserting a high-risk command |
+| <Kbd>q</Kbd> or <Kbd>Esc</Kbd> | Close the panel without doing anything |
+
+Change the trigger with `ezsh shortcuts --set-trigger alt+s` (for example Alt+S, Alt+E or Ctrl+Space).

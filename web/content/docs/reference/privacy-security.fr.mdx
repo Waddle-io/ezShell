@@ -1,0 +1,31 @@
+---
+title: Confidentialité
+description: Données transmises sur Alt+E, double masquage des secrets et durcissement des sorties.
+icon: Lock
+---
+
+Rien n'est envoyé en tâche de fond : les données ne quittent ta machine que lorsque tu appuies sur <Kbd>Alt</Kbd>+<Kbd>E</Kbd>. Le serveur ne conserve pas le contenu des requêtes ni la sortie d'erreur. Il garde seulement des compteurs et des statistiques techniques (offre, mode, résultat, nombre de jetons, durée, empreinte irréversible de la demande).
+
+| Transmis sur `Alt+E` | Jamais collecté |
+|---|---|
+| OS hôte et shell actif | Historique complet du shell |
+| Dossier courant (`~` remplace ton nom d'utilisateur, 300 caractères max) | Contenu des fichiers locaux |
+| Dernière commande (2 000 caractères max) et code de sortie | Variables d'environnement système |
+| Fin de la sortie d'erreur (4 Ko envoyés par le client, 8 192 caractères acceptés par le serveur), masquée localement | Secrets, jetons et mots de passe |
+
+## Double masquage des secrets
+
+Le client masque les secrets avant l'envoi, puis le serveur repasse un filtre avant l'appel au modèle. Chaque secret est remplacé par un repère `[REDACTED_...]` :
+
+- Clés privées PEM (`[REDACTED_PRIVATE_KEY]`).
+- URL avec identifiants (`https://user:pass@hôte`) et en-têtes `Authorization: Bearer` (`[REDACTED_CREDENTIALS]`, `[REDACTED_TOKEN]`).
+- Jetons JWT, GitHub, GitLab, Slack, Stripe, AWS, Google, npm, Hugging Face, ezShell, ainsi que les clés Groq, OpenAI et Anthropic.
+- Options de ligne de commande comme `--password`, `--token`, `--secret`, `-u user:pass`, `mysql -p…`, `sshpass -p`.
+- Affectations génériques : `password=…`, `*_TOKEN=…`, `*_SECRET=…`, `api_key=…`, etc.
+
+## Jetons et sorties
+
+- **Jetons d'appareil** : 32 octets aléatoires, stockés uniquement sous forme de `HMAC-SHA256` poivré. L'adresse IP est stockée sous forme d'empreinte.
+- **Réponses du modèle** : validées par un schéma strict, avec suppression des séquences **ANSI** et des caractères de contrôle.
+
+Le détail complet est dans la [politique de confidentialité](/confidentialite) du site.

@@ -1,0 +1,12 @@
+{
+  "title": "ezShell Documentation",
+  "pages": [
+    "index",
+    "---Get started---",
+    "...get-started",
+    "---Guides---",
+    "...guides",
+    "---Reference---",
+    "...reference"
+  ]
+}

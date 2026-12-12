@@ -1,0 +1,27 @@
+---
+title: Raccourcis & UI
+description: Panneau inline, TUI, fenêtre desktop Wayland / Hyprland et raccourcis clavier.
+icon: LayoutGrid
+---
+
+## Interfaces
+
+| Interface | Usage |
+|---|---|
+| **Panneau inline** | S'affiche sous le prompt dans n'importe quel terminal (local ou SSH) |
+| **TUI plein terminal** | Affichage plein écran pour lire cause, explication et hypothèses (`ezsh --tui`) |
+| **Fenêtre bureau** | Fenêtre graphique légère (Wayland / Hyprland) sans toucher au buffer du terminal |
+
+## Raccourcis
+
+| Touche | Action |
+|---|---|
+| <Kbd>Alt</Kbd> + <Kbd>E</Kbd> | Déclencher ezShell (personnalisable, avec détection de conflits) |
+| <Kbd>Entrée</Kbd> (<Kbd>↵</Kbd>) | Insérer la commande dans le prompt, sans l'exécuter |
+| <Kbd>e</Kbd> | Modifier la commande avant de l'insérer |
+| <Kbd>c</Kbd> | Copier la commande |
+| <Kbd>/</Kbd> | Poser une question en langage naturel |
+| <Kbd>y</Kbd> | Confirmer explicitement l'insertion d'une commande à risque élevé |
+| <Kbd>q</Kbd> ou <Kbd>Esc</Kbd> | Fermer le panneau sans rien faire |
+
+Change le déclencheur avec `ezsh shortcuts --set-trigger alt+s` (par exemple Alt+S, Alt+E ou Ctrl+Space).

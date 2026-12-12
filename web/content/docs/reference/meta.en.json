@@ -1,0 +1,11 @@
+{
+  "title": "Reference",
+  "icon": "Terminal",
+  "defaultOpen": true,
+  "pages": [
+    "cli",
+    "privacy-security",
+    "license",
+    "changelog"
+  ]
+}

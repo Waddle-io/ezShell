@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "postinstall": "fumadocs-mdx",
     "db:migrate": "node scripts/migrate.mjs",
     "admin": "node scripts/admin.mjs"
   },
