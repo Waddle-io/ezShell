@@ -1,0 +1,18 @@
+---
+title: Requirements
+description: Operating systems, shells, Python, pipx and network options required by ezShell.
+icon: CircleCheck
+---
+
+| Component | Required | Details |
+|---|---|---|
+| **OS** | Linux, macOS or Windows | Linux (Debian/Ubuntu, Fedora, Arch, Wayland/Hyprland), macOS, Windows (PowerShell / WSL) |
+| **Python** | Python 3.10 or newer, on your `PATH` | Needed to run `pipx` and `ezshell` (`py` launcher on Windows) |
+| **Installer** | `pipx` | Keeps `ezshell` isolated from system Python packages (`externally-managed-environment`) |
+| **Shell** | Zsh, Bash, Fish or PowerShell | Passive hook, no request is made until you press the shortcut |
+| **Network** | Hosted service, personal API key or self-hosted proxy | Default service (`EZSH_API_URL`), personal key (`ezsh --set-key` or `EZSH_DIRECT=1`) or your own proxy |
+| **Desktop** *(optional)* | Wayland / Hyprland session | Only for the desktop window; the inline panel and the TUI work everywhere (including SSH) |
+
+<Callout type="info" title="No account needed">
+  ezShell works right after installation with an anonymous device token. See [API key & proxy](/docs/en/guides/accounts-quotas).
+</Callout>

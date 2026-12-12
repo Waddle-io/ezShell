@@ -1,0 +1,45 @@
+---
+title: Licence
+description: Licence MIT, auto-hébergement du service et variables d'environnement.
+icon: Scale
+---
+
+ezShell est distribué sous **licence MIT**. Tu peux l'utiliser, le modifier, le redistribuer et l'auto-héberger, y compris dans un cadre professionnel, à condition de conserver la mention de copyright et le texte de la licence.
+
+| Usage | Statut |
+|---|---|
+| Personnel, éducatif, professionnel | Autorisé |
+| Fork et modification du code source | Autorisé |
+| Auto-hébergement du service | Autorisé |
+| Redistribution, y compris commerciale | Autorisée, avec la licence MIT conservée |
+
+Dépôt officiel : [Waddle-io/ezShell](https://github.com/Waddle-io/ezShell) · Organisation : [Waddle-io](https://github.com/Waddle-io)
+
+## Auto-héberger le service
+
+Le service hébergé (Next.js + PostgreSQL) est dans le dossier `web/` du dépôt.
+
+```bash
+cd web
+npm install
+DATABASE_URL='postgresql://...' npm run db:migrate
+```
+
+Variables serveur (jamais préfixées par `NEXT_PUBLIC_`, sauf celles listées comme publiques) :
+
+| Variable | Rôle |
+|---|---|
+| `DATABASE_URL` | Connexion PostgreSQL |
+| `GROQ_API_KEY`, `LLM_MODEL` | Clé et modèle utilisés pour générer les réponses |
+| `TOKEN_PEPPER` | Secret de hachage des jetons d'appareil (16 caractères minimum) |
+| `PUBLIC_BASE_URL` | URL publique du site |
+| `NEXT_PUBLIC_HEXCLAVE_PROJECT_ID`, `NEXT_PUBLIC_HEXCLAVE_PUBLISHABLE_CLIENT_KEY` | Projet Hexclave (public) qui gère la connexion |
+| `HEXCLAVE_SECRET_SERVER_KEY` | Clé secrète du projet Hexclave |
+| `ADMIN_EMAILS` | Adresses des administrateurs, séparées par des virgules |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Envoi des e-mails de la liste d'information |
+
+Puis, côté CLI :
+
+```bash
+export EZSH_API_URL=https://ton-domaine
+```

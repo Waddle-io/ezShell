@@ -1,0 +1,46 @@
+---
+title: CLI commands
+description: ezsh commands, environment variables and uninstall.
+icon: Terminal
+---
+
+`ezsh --help` lists every option.
+
+## Commands
+
+| Command | Effect |
+|---|---|
+| `ezsh init <zsh\|bash\|fish\|powershell>` | Prints the shell hook to evaluate |
+| `ezsh init --install` | Installs the hook automatically (bash, zsh, PowerShell) |
+| `ezsh init --uninstall` | Cleanly and reversibly removes the hook |
+| `ezsh run -- <command>` | Runs the command and keeps the end of its (redacted) error output for a more precise diagnosis |
+| `ezsh suggest --ask "<request>"` | Opens the panel without the shortcut, from a natural-language request |
+| `ezsh --explain "<error>"` | Explains a pasted error message |
+| `ezsh --tui` | Full-terminal interface, handy over SSH |
+| `ezsh shortcuts` | Interactive shortcuts menu (`--list`, `--set-trigger alt+s`, `--enable`, `--disable`, `--reset`) |
+| `ezsh login` / `ezsh logout` | Links or unlinks the terminal to an account (code approved on `/activate`) |
+| `ezsh usage` | Shows today's quota used, remaining and renewal time |
+| `ezsh --set-key <key>` | Saves your own API key |
+| `ezsh --check-key` | Checks that the service responds |
+| `ezsh --update` | Shows what's new and updates after confirmation (`--yes` to confirm in advance) |
+| `ezsh --version` | Prints the version |
+
+## Environment variables
+
+| Variable | Purpose |
+|---|---|
+| `EZSHELL_LANG` | Forces the language (`fr` or `en`); otherwise inferred from `$LANG` |
+| `EZSH_API_URL` | Service URL (default: `https://ezshell.vercel.app`) |
+| `EZSH_DIRECT=1` | Calls Groq directly with your key (`GROQ_API_KEY` or `ezsh --set-key`) |
+| `EZSH_MODEL` | Model used in direct mode |
+| `EZSH_STATE_DIR` | Per-terminal state folder |
+| `EZSH_MOCK_LLM=1` | Simulates the model, no network (development) |
+
+## Uninstall
+
+1. Remove the `ezsh init ...` line from your shell file (`~/.zshrc`, `~/.bashrc`, `~/.config/fish/config.fish` or `$PROFILE`), or run `ezsh init --uninstall`.
+2. Then:
+
+```bash
+pipx uninstall ezshell
+```
