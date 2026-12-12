@@ -1,0 +1,58 @@
+---
+title: Modes
+description: Les trois modes d'ezShell (explain_error, translate, explain_command), niveaux de risque et cas concrets.
+icon: Sparkles
+---
+
+## Modes
+
+| Mode | Déclencheur | Sortie |
+|---|---|---|
+| `explain_error` | Dernière commande en erreur (`exit_code ≠ 0`) | Cause, commande corrective et niveau de risque |
+| `translate` | Phrase en français ou anglais dans le prompt | Commande shell prête à être insérée |
+| `explain_command` | Commande saisie à inspecter | Explication de l'effet et évaluation du risque |
+
+## Niveaux de risque
+
+Le panneau les affiche en français (RISQUE FAIBLE, MOYEN, ÉLEVÉ) ou en anglais (LOW, MEDIUM, HIGH RISK) selon ta langue. Des règles locales peuvent relever le niveau si le modèle le sous-estime.
+
+- **`low`** : inspection sans effet destructeur ou correctif sûr.
+- **`medium`** : modifie un état avec garde-fou (ex. `--force-with-lease`).
+- **`high`** : action potentiellement destructive. Le panneau l'affiche en rouge et demande une confirmation explicite avec <Kbd>y</Kbd> avant l'insertion.
+
+## Exemples
+
+<Tabs items={['Port occupé', 'npm EACCES', 'Git rejeté', 'Module Python']}>
+  <Tab value="Port occupé">
+    ```bash
+    docker run -p 8080:80 nginx
+    # Error: Bind for 0.0.0.0:8080 failed: port is already allocated.
+    ```
+    - **Risque** : `low`
+    - **Suggestion** : `docker ps --filter publish=8080`
+  </Tab>
+  <Tab value="npm EACCES">
+    ```bash
+    npm install -g typescript
+    # npm ERR! code EACCES: permission denied
+    ```
+    - **Risque** : `low`
+    - **Suggestion** : `npm config set prefix ~/.npm-global`
+  </Tab>
+  <Tab value="Git rejeté">
+    ```bash
+    git push origin main
+    # ! [rejected] main -> main (non-fast-forward)
+    ```
+    - **Risque** : `medium`
+    - **Suggestion** : `git push --force-with-lease origin main`
+  </Tab>
+  <Tab value="Module Python">
+    ```bash
+    python3 app.py
+    # ModuleNotFoundError: No module named 'fastapi'
+    ```
+    - **Risque** : `low`
+    - **Suggestion** : `pip install fastapi uvicorn`
+  </Tab>
+</Tabs>

@@ -1,0 +1,58 @@
+---
+title: Modes
+description: ezShell's three modes (explain_error, translate, explain_command), risk levels, and examples.
+icon: Sparkles
+---
+
+## Modes
+
+| Mode | Trigger | Output |
+|---|---|---|
+| `explain_error` | Last command failed (`exit_code ≠ 0`) | Probable cause, fix command, and risk level |
+| `translate` | Plain English or French typed in the prompt | Shell command ready to insert |
+| `explain_command` | Existing command to inspect | Clear explanation and risk classification |
+
+## Risk levels
+
+The panel shows them in English (LOW, MEDIUM, HIGH RISK) or French (RISQUE FAIBLE, MOYEN, ÉLEVÉ) depending on your language. Local rules can raise the level if the model underestimates it.
+
+- **`low`**: non-destructive check or safe fix.
+- **`medium`**: modifies state with safeguards (e.g., `--force-with-lease`).
+- **`high`**: potentially destructive. The panel shows it in red and asks for an explicit confirmation with <Kbd>y</Kbd> before inserting.
+
+## Examples
+
+<Tabs items={['Port in use', 'npm EACCES', 'Git rejected', 'Python module']}>
+  <Tab value="Port in use">
+    ```bash
+    docker run -p 8080:80 nginx
+    # Error: Bind for 0.0.0.0:8080 failed: port is already allocated.
+    ```
+    - **Risk**: `low`
+    - **Suggested**: `docker ps --filter publish=8080`
+  </Tab>
+  <Tab value="npm EACCES">
+    ```bash
+    npm install -g typescript
+    # npm ERR! code EACCES: permission denied
+    ```
+    - **Risk**: `low`
+    - **Suggested**: `npm config set prefix ~/.npm-global`
+  </Tab>
+  <Tab value="Git rejected">
+    ```bash
+    git push origin main
+    # ! [rejected] main -> main (non-fast-forward)
+    ```
+    - **Risk**: `medium`
+    - **Suggested**: `git push --force-with-lease origin main`
+  </Tab>
+  <Tab value="Python module">
+    ```bash
+    python3 app.py
+    # ModuleNotFoundError: No module named 'fastapi'
+    ```
+    - **Risk**: `low`
+    - **Suggested**: `pip install fastapi uvicorn`
+  </Tab>
+</Tabs>

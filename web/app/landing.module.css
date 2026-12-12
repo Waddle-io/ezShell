@@ -14,9 +14,9 @@
   top: -120px;
   left: 50%;
   z-index: -1;
-  width: min(900px, 120vw);
+  width: min(900px, calc(100vw - 32px));
   height: 480px;
-  margin-left: calc(min(900px, 120vw) / -2);
+  margin-left: calc(min(900px, calc(100vw - 32px)) / -2);
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--glow), transparent 70%);
   animation: drift 14s ease-in-out infinite alternate;
@@ -315,13 +315,27 @@
 }
 .finalCmd {
   width: min(460px, 100%);
+  min-width: 0;
 }
 
-@media (min-width: 760px) {
+@media (min-width: 900px) {
   .steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .grid2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: var(--sp-7) 0 var(--sp-5);
+  }
+  .mid {
+    padding: var(--sp-6) var(--sp-4);
+  }
+  .final {
+    margin-top: var(--sp-7);
+    padding: var(--sp-6) var(--sp-4);
   }
 }
