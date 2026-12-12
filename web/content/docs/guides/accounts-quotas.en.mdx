@@ -1,0 +1,18 @@
+---
+title: API key & proxy
+description: Use ezShell without an account, with a free account, your own key or a self-hosted proxy.
+icon: ShieldCheck
+---
+
+| Mode | Setup | Limits |
+|---|---|---|
+| **No account (default)** | None, anonymous device token | 5 requests per day (resets at 00:00 UTC) |
+| **Free account** | `ezsh login` (approve the code on `/activate`) | 25 requests per day, shared across your devices, plus device management on the dashboard |
+| **Personal API key** | `ezsh --set-key <key>` (or `EZSH_DIRECT=1`) | Depends on your provider (Groq by default) |
+| **Self-hosted proxy** | `export EZSH_API_URL=https://your-domain` | Depends on your instance |
+
+Check your usage with `ezsh usage`, or on the [dashboard](/dashboard).
+
+<Callout type="info" title="Refund on failure">
+  On the hosted service, if the model call fails, the request is automatically removed from your daily counter.
+</Callout>

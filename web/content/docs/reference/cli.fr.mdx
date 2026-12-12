@@ -1,0 +1,46 @@
+---
+title: Commandes CLI
+description: Commandes ezsh, variables d'environnement et désinstallation.
+icon: Terminal
+---
+
+`ezsh --help` liste toutes les options.
+
+## Commandes
+
+| Commande | Effet |
+|---|---|
+| `ezsh init <zsh\|bash\|fish\|powershell>` | Affiche le hook shell à évaluer |
+| `ezsh init --install` | Installe automatiquement le hook (bash, zsh, PowerShell) |
+| `ezsh init --uninstall` | Retire proprement et de façon réversible le hook |
+| `ezsh run -- <commande>` | Lance la commande en gardant la fin de sa sortie d'erreur (masquée) pour un diagnostic plus précis |
+| `ezsh suggest --ask "<demande>"` | Ouvre le panneau sans raccourci, à partir d'une demande en langage naturel |
+| `ezsh --explain "<erreur>"` | Explique un message d'erreur collé |
+| `ezsh --tui` | Interface plein terminal, pratique en SSH |
+| `ezsh shortcuts` | Menu interactif des raccourcis (`--list`, `--set-trigger alt+s`, `--enable`, `--disable`, `--reset`) |
+| `ezsh login` / `ezsh logout` | Lie ou délie le terminal d'un compte (code validé sur `/activate`) |
+| `ezsh usage` | Affiche le quota du jour consommé, restant et l'heure de renouvellement |
+| `ezsh --set-key <clé>` | Enregistre ta propre clé API |
+| `ezsh --check-key` | Vérifie que le service répond |
+| `ezsh --update` | Affiche les nouveautés et met à jour après confirmation (`--yes` pour confirmer d'avance) |
+| `ezsh --version` | Affiche la version |
+
+## Variables d'environnement
+
+| Variable | Rôle |
+|---|---|
+| `EZSHELL_LANG` | Force la langue (`fr` ou `en`) ; sinon déduite de `$LANG` |
+| `EZSH_API_URL` | URL du service (défaut : `https://ezshell.vercel.app`) |
+| `EZSH_DIRECT=1` | Appelle Groq directement avec ta clé (`GROQ_API_KEY` ou `ezsh --set-key`) |
+| `EZSH_MODEL` | Modèle utilisé en mode direct |
+| `EZSH_STATE_DIR` | Dossier d'état par terminal |
+| `EZSH_MOCK_LLM=1` | Simule le modèle, sans réseau (développement) |
+
+## Désinstallation
+
+1. Retire la ligne `ezsh init ...` de ton fichier shell (`~/.zshrc`, `~/.bashrc`, `~/.config/fish/config.fish` ou `$PROFILE`), ou lance `ezsh init --uninstall`.
+2. Puis :
+
+```bash
+pipx uninstall ezshell
+```

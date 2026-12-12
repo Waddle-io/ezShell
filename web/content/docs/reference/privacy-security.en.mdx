@@ -1,0 +1,31 @@
+---
+title: Privacy
+description: Data sent on Alt+E, double-pass secret redaction and output hardening.
+icon: Lock
+---
+
+Nothing is sent in the background: data only leaves your machine when you press <Kbd>Alt</Kbd>+<Kbd>E</Kbd>. The server does not keep the content of requests or the error output. It only keeps counters and technical statistics (plan, mode, outcome, token counts, duration, an irreversible fingerprint of the request).
+
+| Sent on `Alt+E` | Never collected |
+|---|---|
+| Host OS and active shell | Full shell history |
+| Current directory (`~` replaces your username, 300 characters max) | Contents of local files |
+| Last command (2,000 characters max) and exit code | System environment variables |
+| End of the error output (4 KB sent by the client, 8,192 characters accepted by the server), redacted locally | Secrets, tokens and passwords |
+
+## Double-pass secret redaction
+
+The client masks secrets before sending, then the server filters again before calling the model. Each secret is replaced by a `[REDACTED_...]` marker:
+
+- PEM private keys (`[REDACTED_PRIVATE_KEY]`).
+- URLs with credentials (`https://user:pass@host`) and `Authorization: Bearer` headers (`[REDACTED_CREDENTIALS]`, `[REDACTED_TOKEN]`).
+- JWT, GitHub, GitLab, Slack, Stripe, AWS, Google, npm, Hugging Face and ezShell tokens, plus Groq, OpenAI and Anthropic keys.
+- Command-line options such as `--password`, `--token`, `--secret`, `-u user:pass`, `mysql -p…`, `sshpass -p`.
+- Generic assignments: `password=…`, `*_TOKEN=…`, `*_SECRET=…`, `api_key=…`, etc.
+
+## Tokens and outputs
+
+- **Device tokens**: 32 random bytes, stored only as a peppered `HMAC-SHA256`. The IP address is stored as a fingerprint.
+- **Model responses**: validated against a strict schema, with **ANSI** sequences and control characters removed.
+
+The full details are in the site's [privacy policy](/confidentialite).

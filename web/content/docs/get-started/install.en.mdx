@@ -1,0 +1,68 @@
+---
+title: Install
+description: Install pipx and ezShell on Linux, macOS, and Windows.
+icon: Download
+---
+
+<Steps>
+  <Step>
+    ### Install `pipx`
+
+    <Tabs items={['Debian / Ubuntu', 'macOS', 'Fedora', 'Arch Linux', 'Windows']}>
+      <Tab value="Debian / Ubuntu">
+        ```bash
+        sudo apt update && sudo apt install -y pipx
+        pipx ensurepath
+        ```
+      </Tab>
+      <Tab value="macOS">
+        ```bash
+        brew install pipx
+        pipx ensurepath
+        ```
+      </Tab>
+      <Tab value="Fedora">
+        ```bash
+        sudo dnf install -y pipx
+        pipx ensurepath
+        ```
+      </Tab>
+      <Tab value="Arch Linux">
+        ```bash
+        sudo pacman -S python-pipx
+        pipx ensurepath
+        ```
+      </Tab>
+      <Tab value="Windows">
+        ```powershell
+        py -m pip install --user pipx
+        py -m pipx ensurepath
+        ```
+      </Tab>
+    </Tabs>
+
+    Open a new terminal after `pipx ensurepath` so the updated `PATH` takes effect.
+  </Step>
+
+  <Step>
+    ### Install `ezshell`
+
+    ```bash
+    pipx install ezshell
+    ezsh --help
+    ```
+  </Step>
+</Steps>
+
+## Updating
+
+```bash
+ezsh --update
+```
+
+Shows cumulative release notes and asks for confirmation before upgrading.
+
+
+<Callout type="success" title="Ready to configure your shell?">
+  Once `ezshell` is installed, continue to [Shell setup](/docs/en/get-started/shell-setup) to enable <Kbd>Alt</Kbd>+<Kbd>E</Kbd> in Zsh, Bash, Fish, or PowerShell.
+</Callout>

@@ -1,0 +1,18 @@
+---
+title: Clé API & proxy
+description: Utiliser ezShell sans compte, avec un compte gratuit, sa propre clé ou un proxy auto-hébergé.
+icon: ShieldCheck
+---
+
+| Mode | Configuration | Limites |
+|---|---|---|
+| **Sans compte (défaut)** | Aucune, jeton d'appareil anonyme | 5 requêtes par jour (réinitialisation à 00:00 UTC) |
+| **Compte gratuit** | `ezsh login` (code à valider sur `/activate`) | 25 requêtes par jour, partagées entre tes appareils, et gestion des appareils sur le tableau de bord |
+| **Clé API personnelle** | `ezsh --set-key <clé>` (ou `EZSH_DIRECT=1`) | Selon ton fournisseur (Groq par défaut) |
+| **Proxy auto-hébergé** | `export EZSH_API_URL=https://ton-domaine` | Selon ton instance |
+
+Consulte ta consommation avec `ezsh usage`, ou sur le [tableau de bord](/dashboard).
+
+<Callout type="info" title="Remboursement en cas d'échec">
+  Sur le service hébergé, si l'appel au modèle échoue, la requête est automatiquement retirée de ton compteur du jour.
+</Callout>
