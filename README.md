@@ -161,23 +161,9 @@ Aucune configuration n'est nécessaire. Variables utiles :
 - **Dashboard utilisateur (`/dashboard`)** : consultation du compte, jauge de consommation quotidienne en direct, gestion et révocation des appareils autorisés.
 - **Console d'administration (`/admin`)** : tableau de bord réservé aux administrateurs (`ADMIN_EMAILS`) pour la gestion des utilisateurs (rôle et suspension), les quotas fixes, les statistiques d'usage, l'interrupteur d'urgence Kill Switch et le journal d'audit (`audit_logs`).
 
-### Configuration du serveur web (Next.js)
+### Serveur web
 
-Variables d'environnement disponibles pour le backend hébergé :
-
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | Chaîne de connexion PostgreSQL (ex: Neon) |
-| `TOKEN_PEPPER` | Clé secrète de hachage HMAC-SHA256 pour les jetons d'appareil |
-| `NEXT_PUBLIC_HEXCLAVE_PROJECT_ID` | Identifiant du projet [Hexclave](https://hexclave.com) (ex Stack Auth), qui gère la connexion |
-| `NEXT_PUBLIC_HEXCLAVE_PUBLISHABLE_CLIENT_KEY` | Clé publique du projet Hexclave |
-| `HEXCLAVE_SECRET_SERVER_KEY` | Clé secrète serveur du projet Hexclave (ne jamais l'exposer au client) |
-| `ADMIN_EMAILS` | Liste d'adresses email d'administrateurs séparées par des virgules |
-| `RESEND_API_KEY` | Clé d'API Resend pour la confirmation d'inscription à la liste d'attente |
-| `EMAIL_FROM` | Adresse d'expédition des e-mails (ex: `ezShell <auth@ezshell.dev>`) |
-| `PUBLIC_BASE_URL` | URL publique de l'application web (ex: `https://ezshell.vercel.app`) |
-
-GitHub, Google et le lien magique s'activent dans le dashboard Hexclave (fournisseurs OAuth, domaines de confiance, expéditeur des e-mails de connexion). Ajoute `<PUBLIC_BASE_URL>` aux domaines de confiance du projet.
+Le service hébergé (site, API, comptes, console d'administration) vit dans le dépôt [`ezShell-web`](https://github.com/Waddle-io/ezShell-web), avec sa configuration et ses variables d'environnement.
 
 ---
 
@@ -196,7 +182,7 @@ ruff check src tests
 EZSH_MOCK_LLM=1 ezsh suggest --ask "lister les gros fichiers"
 ```
 
-Le service hébergé (Next.js + Postgres) est dans [`web/`](web/README.md). Voir aussi [`CONTRIBUTING.md`](CONTRIBUTING.md) et [`DEVELOPMENT.md`](DEVELOPMENT.md).
+Le service hébergé (Next.js + Postgres) est dans le dépôt [`ezShell-web`](https://github.com/Waddle-io/ezShell-web). Voir aussi [`CONTRIBUTING.md`](CONTRIBUTING.md) et [`DEVELOPMENT.md`](DEVELOPMENT.md).
 
 ---
 
