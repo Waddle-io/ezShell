@@ -14,3 +14,7 @@ build/
 *.egg-info/
 .ezshell_history
 node_modules/
+web/.next/
+web/node_modules/
+web/.source/
+*.tsbuildinfo
