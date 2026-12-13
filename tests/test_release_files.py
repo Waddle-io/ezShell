@@ -1,6 +1,5 @@
-"""Cohérence des versions : src/__init__.py, CHANGELOG.md, README, web/data/releases.json."""
+"""Cohérence des versions : src/__init__.py, CHANGELOG.md, README."""
 
-import json
 import re
 from pathlib import Path
 
@@ -29,23 +28,3 @@ def test_la_version_du_code_a_une_section_dans_le_changelog():
 
 def test_le_badge_du_readme_suit_la_version():
     assert f"version-{__version__}-" in (ROOT / "README.md").read_text(encoding="utf-8")
-
-
-def test_releases_json_identique_au_changelog():
-    changelog = parse_changelog()
-    data = json.loads((ROOT / "web" / "data" / "releases.json").read_text(encoding="utf-8"))
-    assert {r["version"] for r in data["releases"]} == set(changelog)
-    for r in data["releases"]:
-        for key in ("important", "added", "fixed"):
-            assert r[key] == changelog[r["version"]][key], f"{r['version']} / {key}"
-
-
-def test_aucune_version_publiee_au_dessus_du_code():
-    """Le serveur n'annonce que des versions « released » : jamais plus récentes que le code."""
-    data = json.loads((ROOT / "web" / "data" / "releases.json").read_text(encoding="utf-8"))
-
-    def key(v):
-        return tuple(int(x) for x in v.split("."))
-
-    released = [r["version"] for r in data["releases"] if r["status"] == "released"]
-    assert all(key(v) <= key(__version__) for v in released)

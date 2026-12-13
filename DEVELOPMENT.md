@@ -1,6 +1,6 @@
 # ezShell : notes d'architecture historiques
 
-> Ce document conserve les propositions d'architecture initiales et n'est pas un guide de configuration à jour. Pour l'état actuel du projet, les quotas, l'authentification et les instructions de développement, consulte [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) et [`web/README.md`](web/README.md).
+> Ce document conserve les propositions d'architecture initiales et n'est pas un guide de configuration à jour. Pour l'état actuel du projet, les quotas, l'authentification et les instructions de développement, consulte [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) et le [README du dépôt web](https://github.com/Waddle-io/ezShell-web#readme).
 
 > **Statut des décisions.** Ce qui est marqué **[Décidé]** est acté. **[Proposé]** est une recommandation à valider ou à remplacer. **[À rechercher]** est un point technique à prouver par un prototype avant de s'engager. Ne traite pas un **[Proposé]** comme une vérité.
 
@@ -22,7 +22,7 @@
 
 ```text
 ┌──────────────────────┐        HTTPS         ┌────────────────────────┐      ┌──────────┐
-│  ezsh (CLI Python)   │ ───────────────────► │  API ezShell (web/)    │ ───► │  Groq    │
+│  ezsh (CLI Python)   │ ───────────────────► │  API ezShell (web)     │ ───► │  Groq    │
 │  - contexte shell    │   jeton utilisateur  │  - auth + jetons       │ clé  │  (LLM)   │
 │  - masquage secrets  │ ◄─────────────────── │  - quotas + débit      │ serv │          │
 │  - règles de risque  │   JSON structuré     │  - appel LLM + schéma  │      └──────────┘
@@ -66,7 +66,7 @@ ezshell/
 │   └── shell/                # scripts d'intégration zsh/bash
 ├── tests/                    # tests unitaires (sans réseau)
 ├── evals/                    # jeu de cas pour mesurer la qualité des réponses
-├── web/                      # API + pages d'inscription (Next.js)
+│                             # (le service web est dans le dépôt Waddle-io/ezShell-web)
 ├── docs/                     # décisions d'architecture (ADR), maquettes
 ├── DEVELOPMENT.md
 └── README.md
@@ -85,8 +85,9 @@ git clone https://github.com/salomon-10/ezshell.git && cd ezshell
 uv sync
 uv run ezsh --version
 
-# Service web
-cd web && npm ci && cp .env.example .env.local
+# Service web (dépôt séparé)
+git clone https://github.com/Waddle-io/ezShell-web.git && cd ezShell-web
+npm ci && cp .env.example .env.local
 # Configure DATABASE_URL dans .env.local, puis :
 npm run db:migrate
 npm run dev                                            # http://localhost:3000
@@ -103,7 +104,7 @@ uv run ezsh
 
 ### Variables d'environnement
 
-La liste des variables à jour est dans [`web/.env.example`](web/.env.example). Les quotas sont fixes : 5 requêtes par jour sans compte et 25 par jour pour un compte connecté; ils ne sont pas configurables par variable d'environnement.
+La liste des variables à jour est dans [`.env.example` du dépôt web](https://github.com/Waddle-io/ezShell-web/blob/main/.env.example). Les quotas sont fixes : 5 requêtes par jour sans compte et 25 par jour pour un compte connecté; ils ne sont pas configurables par variable d'environnement.
 
 Côté CLI : `EZSH_API_URL`, `EZSH_MOCK_LLM`, `EZSH_DEBUG` (affiche les étapes, **jamais** le contenu des requêtes dans les journaux partagés).
 
