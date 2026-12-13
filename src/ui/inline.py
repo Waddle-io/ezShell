@@ -260,12 +260,15 @@ def _run_inline(out: TextIO, fd: int, ask: Optional[str], provider: Optional[LLM
 
     if query or read_last_run():
         last_state = ask_model(query)
-    show(console, last_state, lang)
     _update_notice(console)
+    needs_show = True
 
     while True:
         kind, payload = last_state
         with raw_mode(fd):
+            if needs_show:
+                show(console, last_state, lang)
+                needs_show = False
             key = read_key(fd)
         if key in ("q", "esc", "ctrl-c"):
             return 1
@@ -273,7 +276,7 @@ def _run_inline(out: TextIO, fd: int, ask: Optional[str], provider: Optional[LLM
             q = edit_line(fd, out, f"{t['ask']} › ")
             if q:
                 last_state = ask_model(q)
-                show(console, last_state, lang)
+                needs_show = True
             continue
         if kind != "ok":
             continue

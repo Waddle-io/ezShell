@@ -1,12 +1,12 @@
 # Changelog
 
 Notes de version en langage utilisateur. `ezsh --update` les affiche avant la mise à jour ;
-elles alimentent aussi la release GitHub. `web/data/releases.json` en est la copie lisible par le
-serveur (un test vérifie que les deux restent identiques).
+elles alimentent aussi la release GitHub et le site (dépôt [`ezShell-web`](https://github.com/Waddle-io/ezShell-web)),
+qui relit ce fichier à chaque build.
 
-Comment publier : mettre à jour `src/__init__.py` et ce fichier, passer la version à
-`"status": "released"` dans `web/data/releases.json`, pousser le tag `vX.Y.Z`
-(la CI publie sur PyPI), puis déployer le site.
+Comment publier : mettre à jour `src/__init__.py` et ce fichier, pousser le tag `vX.Y.Z`
+(la CI publie sur PyPI et crée la release GitHub), puis redéployer le site : il ne considère
+une version comme publiée qu'une fois sa release GitHub créée.
 
 ## 0.4.0
 

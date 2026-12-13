@@ -24,18 +24,8 @@ ruff check src tests
 
 ### Service web
 
-Le service web utilise Next.js, Hexclave (connexion) et PostgreSQL. Node.js 20.19 ou plus récent est requis. Configurez `web/.env.local` à partir de [`web/.env.example`](web/.env.example), puis utilisez une base de données locale jetable pour les tests.
-
-```bash
-cd web
-npm ci
-npm run db:migrate
-npm test
-npm run typecheck
-npm run build
-```
-
-Les tests web recréent le schéma de `TEST_DATABASE_URL` (par défaut `postgresql://postgres:pw@localhost:5433/ezsh_test`). N'utilisez jamais une base contenant des données à conserver.
+Le site et l'API (Next.js, Hexclave, PostgreSQL) sont dans le dépôt séparé [`ezShell-web`](https://github.com/Waddle-io/ezShell-web). Les instructions d'installation, de test et de build y sont décrites.
+Les changements qui touchent au contrat entre la CLI et l'API (routes `/api/v1/...`, schémas de requête et de réponse) doivent être proposés dans les deux dépôts.
 
 ## Règles de contribution
 
