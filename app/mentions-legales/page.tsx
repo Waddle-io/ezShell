@@ -35,7 +35,6 @@ export default function MentionsLegales() {
         <h2>Données personnelles</h2>
         <p>Le traitement des données est décrit dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
       </div>
-      <p className={styles.note}>Texte rédigé à partir du fonctionnement actuel du service. À faire relire par un juriste avant de s&apos;en servir comme document contractuel.</p>
     </main>
   );
 }
