@@ -27,6 +27,7 @@ COMMON_COMMANDS = [
     "python",
     "python3",
     "pip",
+    "pipx",
     "pytest",
     "npm",
     "yarn",
@@ -58,6 +59,7 @@ COMMON_COMMANDS = [
     "du",
     "top",
     "htop",
+    "fastfetch"
 ]
 
 EZSHELL_BUILTINS = {

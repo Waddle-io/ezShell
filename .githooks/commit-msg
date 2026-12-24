@@ -1,0 +1,2 @@
+#!/bin/sh
+sed -Ei '/^co-authored-by:.*(noreply@anthropic\.com|copilot|cursoragent)/Id' "$1"
